@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F3EDE3" id="metaTheme">
+<title>VEKTOR — DSM-5-TR Reasoning Engine · v2.0</title>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem("vektor.theme")||'"auto"');var d=p==="dark"||(p==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== VEKTOR v2.0 · bauhaus klinik · generative DSM-5-TR reasoning engine ===== */
+:root{
+ --paper:#F3EDE3;--paper2:#EAE1D1;--surface:#FFFFFF;--ink:#101010;--coal:#101010;--muted:#6B6355;--body2:#3d382e;--hair:rgba(16,16,16,.22);
+ --red:#BE1E2D;--red-ink:#BE1E2D;--yellow:#FFDE17;--yellow-deep:#E3C400;--blue:#21409A;--blue-ink:#21409A;--green:#0E7A46;--amber:#D98E04;--teal:#0E7490;--plum:#7A2E6E;
+ --c1:#BE1E2D;--c2:#21409A;--c3:#E3C400;--c4:#0E7A46;--c5:#D98E04;--c6:#0E7490;--c7:#7A2E6E;--c8:#5B6470;
+ --sans:'Jost','Futura','Century Gothic','Avenir Next',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+ --hard:6px 6px 0 var(--ink);--hh:64px;color-scheme:light}
+html[data-theme="dark"]{--paper:#151310;--paper2:#242019;--surface:#211D18;--ink:#F0E9DB;--coal:#0B0A08;--muted:#A69C89;--body2:#D9D0BF;--hair:rgba(240,233,219,.22);
+ --red:#D6404E;--red-ink:#FF7581;--blue:#2E52C4;--blue-ink:#8FA9FF;--green:#43C583;--amber:#F0B429;--teal:#3FC1D9;--plum:#C77DBB;
+ --c1:#FF7581;--c2:#8FA9FF;--c3:#FFDE17;--c4:#43C583;--c5:#F0B429;--c6:#3FC1D9;--c7:#C77DBB;--c8:#A9B0BA;color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scrollbar-color:var(--ink) var(--paper)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--paper);border-left:2px solid var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--ink);border:2px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:var(--red)}
+::-webkit-scrollbar-thumb:active{background:var(--yellow-deep)}
+::selection{background:var(--yellow);color:var(--coal)}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);min-height:100svh;padding-top:var(--hh);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::after{content:"";position:fixed;inset:0;z-index:1200;pointer-events:none;opacity:.05;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+html[data-theme="dark"] body::after{mix-blend-mode:screen;opacity:.045}
+[hidden]{display:none!important}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue-ink);outline-offset:2px}
+#rail :focus-visible,.modal-sheet :focus-visible{outline-color:var(--yellow)}
+.mono{font-family:var(--mono)}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-layer{position:absolute;inset:-60px;will-change:transform}
+.bg-shape{position:absolute;mix-blend-mode:multiply}
+.bg-ring{width:min(56vw,620px);aspect-ratio:1;border:3px solid var(--ink);border-radius:50%;opacity:.08;top:-14%;right:-10%;animation:drift 26s ease-in-out infinite alternate}
+.bg-quarter{width:min(40vw,420px);aspect-ratio:1;background:var(--blue);opacity:.06;border-radius:0 100% 0 0;bottom:-8%;left:-6%;animation:drift 32s ease-in-out infinite alternate-reverse}
+.bg-tri{width:120px;height:110px;background:var(--yellow);opacity:.14;clip-path:polygon(50% 0,100% 100%,0 100%);top:22%;left:4%;animation:drift 21s ease-in-out infinite alternate}
+.bg-plus{width:60px;height:60px;top:64%;right:8%;opacity:.1;animation:spin 60s linear infinite}
+.bg-plus::before,.bg-plus::after{content:"";position:absolute;background:var(--red)}
+.bg-plus::before{left:50%;top:0;width:16px;height:100%;transform:translateX(-50%)}
+.bg-plus::after{top:50%;left:0;height:16px;width:100%;transform:translateY(-50%)}
+html[data-theme="dark"] .bg-shape{mix-blend-mode:normal}
+@keyframes drift{from{transform:translate(0,0) rotate(0)}to{transform:translate(26px,-20px) rotate(6deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+#topbar{position:fixed;top:0;left:0;right:0;height:var(--hh);z-index:900;background:var(--paper);border-bottom:3px solid var(--ink);box-shadow:0 6px 0 -3px var(--yellow);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 clamp(12px,3vw,26px)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-shapes{display:flex;gap:4px;flex:none;color:var(--ink)}
+.brand-shapes svg{width:16px;height:16px;display:block}
+.brand-name{font-weight:800;font-size:21px;letter-spacing:-.02em;line-height:1}
+.brand-name i{font-style:normal;color:var(--red-ink)}
+.ver-chip{font-family:var(--mono);font-size:10px;font-weight:700;background:var(--yellow);color:var(--coal);border:2px solid var(--coal);padding:2px 7px;white-space:nowrap}
+.hud{display:flex;align-items:center;gap:7px}
+.hud-chip{font-family:var(--mono);font-size:11px;font-weight:700;border:2px solid var(--ink);background:var(--surface);padding:5px 8px;white-space:nowrap}
+.hud-chip b{color:var(--blue-ink)}
+#hudScore{background:var(--coal);color:var(--yellow)}
+#hudScore.bump{animation:bump .4s ease}
+@keyframes bump{30%{transform:scale(1.12) rotate(-2deg);background:var(--red);color:#fff}}
+body:not([data-screen="play"]) #hudScore,body:not([data-screen="play"]) #hudCase,body:not([data-screen="play"]) #hudDiff,body:not([data-screen="play"]) #btnExit{display:none}
+.icobtn{width:38px;height:38px;flex:none;display:grid;place-items:center;cursor:pointer;color:var(--ink);background:var(--surface);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s;position:relative}
+.icobtn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.icobtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.icobtn svg{width:19px;height:19px;display:block}
+#btnHelp{background:var(--yellow);color:var(--coal);font-weight:800;font-size:18px}
+#btnStudio{background:var(--plum);color:#fff}
+#btnLearn{background:var(--blue);color:#fff}
+#btnInstruct{background:var(--teal);color:#fff}
+#btnExit{background:var(--red)}
+#btnSound .snd-dot{position:absolute;right:-4px;top:-4px;width:11px;height:11px;border:2px solid var(--ink);background:var(--yellow)}
+#btnSound[aria-pressed="false"] .snd-dot{background:var(--paper2)}
+#btnSound[aria-pressed="false"] .snd-wave{display:none}
+#btnSound[aria-pressed="true"] .snd-mute{display:none}
+.snd-wave2{stroke:var(--blue-ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-weight:700;font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;padding:12px 18px;border:3px solid var(--ink);background:var(--surface);color:var(--ink);box-shadow:var(--hard);transition:transform .12s,box-shadow .12s,background .12s;user-select:none}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.btn-red{background:var(--red);color:#fff}.btn-blue{background:var(--blue);color:#fff}.btn-yellow{background:var(--yellow);color:var(--coal)}.btn-teal{background:var(--teal);color:#fff}.btn-plum{background:var(--plum);color:#fff}
+.btn-sm{padding:8px 12px;font-size:11.5px}.btn-block{width:100%}
+main{position:relative;z-index:1}
+.wrap{max-width:1320px;margin:0 auto;padding:clamp(14px,3vw,32px)}
+.micro{font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.enter{animation:rise .55s cubic-bezier(.2,.9,.25,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.2) rotate(-24deg)}to{opacity:1;transform:none}}
+.hero{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(20px,4vw,52px);align-items:center;min-height:calc(100svh - var(--hh) - 80px)}
+.hero-micro{display:flex;align-items:center;gap:10px;color:var(--red-ink);margin-bottom:12px}
+.hero-micro::before{content:"";width:12px;height:12px;background:var(--red-ink);flex:none}
+.wordmark{display:flex;align-items:flex-end;font-weight:800;font-size:clamp(2.8rem,11vw,8.8rem);line-height:.82;letter-spacing:-.03em;margin:6px 0 4px}
+.wordmark span{display:inline-block;animation:rise .55s cubic-bezier(.2,1.2,.3,1) both}
+.wordmark span:nth-child(1){color:var(--red-ink);animation-delay:.05s}
+.wordmark span:nth-child(2){color:var(--blue-ink);animation-delay:.11s}
+.wordmark span:nth-child(3){animation-delay:.17s}.wordmark span:nth-child(4){animation-delay:.23s}
+.wordmark .wm-o{width:.74em;height:.74em;border:.135em solid var(--yellow);border-radius:50%;margin:0 .02em .045em;animation:pop .6s cubic-bezier(.2,1.4,.3,1) both;animation-delay:.3s}
+.wordmark span:nth-child(6){animation-delay:.36s}
+.wordmark .wm-stop{width:.16em;height:.16em;background:var(--red-ink);margin:0 0 .05em .06em;animation:pop .5s both;animation-delay:.46s}
+.wm-rule{position:relative;height:8px;background:var(--ink);margin:12px 0 18px;animation:rise .6s .4s both}
+.wm-rule .s{position:absolute;bottom:8px}
+.wm-rule .sq{width:20px;height:20px;background:var(--blue);right:64px}
+.wm-rule .ci{width:20px;height:20px;background:var(--red);border-radius:50%;right:34px}
+.wm-rule .tr{width:24px;height:21px;background:var(--yellow);clip-path:polygon(50% 0,100% 100%,0 100%);right:0}
+.tagline{font-size:clamp(1.25rem,3vw,2rem);font-weight:700;line-height:1.15;animation:rise .6s .48s both}
+.tagline .tb{color:var(--blue-ink)}.tagline .tr2{color:var(--red-ink)}
+.subline{margin-top:10px;font-size:15px;font-weight:500;color:var(--muted);max-width:58ch;line-height:1.5;animation:rise .6s .56s both}
+.ecg{display:block;width:100%;height:38px;margin:12px 0 16px;animation:rise .6s .62s both}
+.ecg .base{stroke:var(--ink);opacity:.15}.ecg .pulse{stroke:var(--red);stroke-dasharray:80 1120;animation:ecg 3.4s linear infinite}
+@keyframes ecg{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+.mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;animation:rise .6s .7s both}
+.mode-btn{cursor:pointer;background:var(--surface);color:var(--ink);border:3px solid var(--ink);box-shadow:var(--hard);padding:13px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;transition:transform .12s,box-shadow .12s,background .15s,color .15s}
+.mode-btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.mode-btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.mode-btn svg{width:28px;height:28px}
+.mode-btn .dn{font-weight:800;font-size:14px;letter-spacing:.1em}
+.mode-btn .ds{font-family:var(--mono);font-size:9.5px;color:var(--muted);line-height:1.5}
+.mode-btn[aria-pressed="true"][data-mode="sampled"]{background:var(--blue);color:#fff}
+.mode-btn[aria-pressed="true"][data-mode="targeted"]{background:var(--yellow);color:var(--coal)}
+.mode-btn[aria-pressed="true"][data-mode="adversarial"]{background:var(--red);color:#fff}
+.mode-btn[aria-pressed="true"] .ds{color:inherit;opacity:.85}
+.gen-console{margin-top:14px;border:3px solid var(--ink);background:var(--surface);box-shadow:var(--hard);padding:14px;animation:rise .4s both}
+.gen-console .gc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.field label{display:block;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.14em;color:var(--muted);margin-bottom:5px;text-transform:uppercase}
+.field select,.field input[type=number],.field input[type=text],.field textarea{width:100%;font-family:var(--mono);font-size:12.5px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);padding:8px 9px}
+.field textarea{min-height:60px;resize:vertical;font-family:var(--sans);font-weight:500;font-size:13.5px}
+.hero-actions{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;animation:rise .6s .8s both}
+.hero-actions .btn-red{flex:1;min-width:210px;font-size:15px;padding:15px 22px}
+.hero-meta{margin-top:20px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--muted);animation:rise .6s .9s both;line-height:1.7}
+.hero-art{position:relative;min-height:460px}
+.hero-art .a{position:absolute;mix-blend-mode:multiply;animation:pop .7s cubic-bezier(.2,1.3,.3,1) both}
+html[data-theme="dark"] .hero-art .a{mix-blend-mode:normal}
+.a-circle{width:64%;max-width:380px;aspect-ratio:1;background:var(--blue);border-radius:50%;top:4%;right:2%;animation-delay:.25s}
+.a-tri{width:46%;max-width:255px;aspect-ratio:1/.92;background:var(--yellow);clip-path:polygon(50% 0,100% 100%,0 100%);bottom:6%;left:4%;animation-delay:.45s}
+.a-square{width:20%;max-width:112px;aspect-ratio:1;background:var(--red);bottom:24%;right:14%;animation-delay:.6s}
+.a-ring{width:31%;max-width:168px;aspect-ratio:1;top:0;left:8%;animation-delay:.75s}
+.a-ring svg{width:100%;height:100%;animation:spin 42s linear infinite}
+.a-beam{width:118%;height:5px;background:var(--ink);top:52%;left:-9%;transform:rotate(-22deg);animation:none;opacity:.9}
+.a-plus{width:13%;max-width:66px;aspect-ratio:1;top:58%;left:38%;animation-delay:.85s}
+.a-dot{width:7%;max-width:36px;aspect-ratio:1;background:var(--ink);border-radius:50%;top:38%;left:2%;animation-delay:.95s}
+.stat-strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;animation:rise .6s .86s both}
+.stat-pill{font-family:var(--mono);font-size:10px;font-weight:700;border:2px solid var(--ink);background:var(--surface);padding:5px 9px}
+.stat-pill b{color:var(--red-ink)}
+/* play */
+.stepper{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.step{display:flex;align-items:center;gap:6px;border:2px solid var(--ink);background:var(--surface);padding:5px 9px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;opacity:.55}
+.step svg{width:13px;height:13px}
+.step.done{opacity:1;background:var(--coal);color:var(--yellow)}
+.step.active{opacity:1;background:var(--yellow);color:var(--coal);box-shadow:3px 3px 0 var(--ink)}
+.play-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(340px,5fr);gap:clamp(16px,3vw,28px);align-items:start}
+.sheet{position:relative;background:var(--surface);border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink);min-width:0}
+.sheet-band{background:var(--red);color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid var(--ink)}
+.sheet-band .micro{opacity:.85;font-size:9px}
+.sb-case{font-weight:800;font-size:17px;letter-spacing:.05em;margin-top:2px}
+.sb-right{display:flex;align-items:center;gap:10px}
+.sb-num{font-weight:800;font-size:38px;line-height:1;color:var(--yellow)}
+.diff-band{font-family:var(--mono);font-size:9px;font-weight:700;border:2px solid #fff;padding:3px 7px;color:#fff}
+.sheet-body{padding:clamp(14px,2.4vw,22px)}
+.demo-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.avatar{width:58px;height:58px;flex:none;border:3px solid var(--ink);display:grid;place-items:center}
+.avatar svg{width:40px;height:40px}
+.av-blue{background:var(--blue)}.av-red{background:var(--red)}.av-yellow{background:var(--yellow)}
+.demo-name{font-weight:800;font-size:20px;line-height:1.1}
+.demo-meta{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.6}
+.chiprow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pchip{font-family:var(--mono);font-size:9px;font-weight:700;border:2px solid var(--ink);background:var(--paper);padding:3px 7px}
+.sec{margin-top:18px}
+.sec-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.sec-head .glyph{width:12px;height:12px;flex:none}
+.sec-head .rule{flex:1;height:3px;background:var(--ink)}
+.hpi{font-size:15.5px;font-weight:500;line-height:1.58;max-width:66ch}
+.transcript{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow:auto;padding-right:4px}
+.turn{border:2px solid var(--ink);background:var(--surface);padding:8px 11px 8px 14px;position:relative;font-size:13px;line-height:1.5;animation:rise .3s both}
+.turn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--dc,var(--blue))}
+.turn .who{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.turn.q{background:var(--paper)}
+.turn .flagbtn{position:absolute;right:6px;top:6px;width:22px;height:22px;border:2px solid var(--ink);background:var(--surface);cursor:pointer;display:grid;place-items:center;font-size:11px}
+.turn.flagged{background:color-mix(in srgb,var(--red) 10%,var(--surface))}
+.turn.flagged .flagbtn{background:var(--red);color:#fff}
+.turn .cite{font-family:var(--mono);font-size:8px;color:var(--muted)}
+.ev-empty{font-family:var(--mono);font-size:11.5px;color:var(--muted);padding:12px;border:2px dashed var(--hair);text-align:center}
+#rail{position:sticky;top:calc(var(--hh) + 14px);min-width:0}
+.panel{border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--surface);padding:clamp(14px,2.2vw,20px)}
+.panel.blue{background:var(--blue);color:#fff}
+.panel .micro{color:var(--muted)}
+.panel.blue .micro{color:var(--yellow)}
+.panel h2{font-size:22px;font-weight:800;margin:4px 0 10px}
+.tag-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tag-btn{display:flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);padding:8px 9px;cursor:pointer;font-weight:700;font-size:11.5px;text-align:left;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.tag-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.tag-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.tag-btn .sw{width:11px;height:11px;flex:none;border:2px solid var(--ink)}
+.tag-btn.asked{background:var(--coal);color:var(--yellow)}
+.tag-btn.asked .sw{border-color:var(--yellow)}
+.tag-btn .re{margin-left:auto;font-family:var(--mono);font-size:8px;opacity:.8}
+.askbox{display:flex;gap:8px;margin-bottom:10px}
+.askbox input{flex:1;font-family:var(--mono);font-size:12.5px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);padding:9px 10px}
+.budget{font-family:var(--mono);font-size:10.5px;margin:10px 0;color:var(--muted);line-height:1.6}
+.panel.blue .budget{color:rgba(255,255,255,.85)}
+.dym{margin-top:8px;border:2px dashed var(--yellow);padding:8px;font-size:11.5px;color:var(--yellow)}
+.dym button{border:2px solid var(--yellow);background:transparent;color:var(--yellow);font-family:var(--mono);font-size:10px;padding:3px 7px;margin:4px 4px 0 0;cursor:pointer}
+.bank{max-height:230px;overflow:auto;border:2px solid var(--ink);margin-top:8px}
+.bank-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border-bottom:1px solid var(--hair);cursor:pointer;font-size:12.5px;font-weight:600}
+.bank-row:last-child{border-bottom:none}
+.bank-row:hover{background:var(--paper)}
+.bank-row .cat{margin-left:auto;font-family:var(--mono);font-size:8.5px;color:var(--muted)}
+.bank-row.added{opacity:.45;cursor:default}
+.rank-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.rank-item{display:flex;align-items:center;gap:9px;border:2px solid var(--ink);background:var(--paper);padding:7px 9px;font-size:12.5px;font-weight:700}
+.rank-item .n{font-family:var(--mono);width:19px;height:19px;background:var(--coal);color:var(--yellow);display:grid;place-items:center;font-size:10px;flex:none}
+.rank-item.top{background:var(--yellow);color:var(--coal)}
+.rank-item .mv{margin-left:auto;display:flex;gap:4px}
+.rank-item .mv button{width:22px;height:22px;border:2px solid var(--ink);background:var(--surface);cursor:pointer;font-size:10px}
+.ladder{margin-top:14px;border-top:3px solid var(--ink);padding-top:10px}
+.ladder-row{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px dashed var(--hair);font-size:11px;font-weight:600}
+.ladder-row .ln{font-family:var(--mono);width:16px;flex:none;color:var(--muted)}
+.ladder-row select{margin-left:auto;font-family:var(--mono);font-size:9.5px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);padding:3px 4px;max-width:110px}
+.crit-row{border:2px solid var(--ink);background:var(--paper);padding:9px 11px;margin-bottom:8px}
+.crit-row .ck{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.crit-row .ct{font-size:12.5px;font-weight:600;line-height:1.45;margin:3px 0 7px}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{font-family:var(--mono);font-size:9.5px;font-weight:700;border:2px solid var(--ink);background:var(--surface);padding:4px 8px;cursor:pointer}
+.seg button.on-met{background:var(--green);color:#fff}
+.seg button.on-not{background:var(--red);color:#fff}
+.seg button.on-insuf{background:var(--yellow);color:var(--coal)}
+.attach{margin-top:7px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.attach .tag{font-family:var(--mono);font-size:8.5px;border:1.5px solid var(--ink);background:var(--surface);padding:2px 5px}
+.attach button{font-family:var(--mono);font-size:9.5px;font-weight:700;border:2px solid var(--ink);background:var(--yellow);color:var(--coal);padding:3px 7px;cursor:pointer}
+.conf-row{display:flex;align-items:center;gap:12px}
+.conf-row input[type=range]{flex:1;accent-color:var(--red)}
+.conf-val{font-family:var(--mono);font-weight:700;font-size:17px;width:50px;text-align:right}
+.debate{border:3px solid var(--yellow);background:var(--coal);color:var(--yellow);padding:12px;margin-bottom:12px;font-family:var(--mono)}
+.debate .dt{font-size:26px;font-weight:700}
+/* debrief / cards */
+.debrief{display:flex;flex-direction:column;gap:16px}
+.db-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.stamp{border:3px solid var(--sc,var(--blue-ink));outline:1.5px solid var(--sc,var(--blue-ink));outline-offset:3px;color:var(--sc,var(--blue-ink));background:color-mix(in srgb,var(--surface) 82%,transparent);padding:9px 15px 7px;text-align:center;transform:rotate(-6deg);animation:stampIn .42s cubic-bezier(.16,1.5,.3,1) both}
+.stamp .st-word{font-weight:800;font-size:22px;letter-spacing:.14em;line-height:1}
+.stamp .st-sub{font-family:var(--mono);font-size:7px;letter-spacing:.28em;margin-top:5px}
+.stamp.red{--sc:var(--red-ink)}.stamp.blue{--sc:var(--blue-ink)}.stamp.yellow{--sc:var(--coal);background:var(--yellow)}
+@keyframes stampIn{from{opacity:0;transform:scale(2.4) rotate(-24deg)}60%{opacity:1}to{opacity:1;transform:scale(1) rotate(-6deg)}}
+.db-title{font-size:clamp(1.5rem,3.6vw,2.4rem);font-weight:800;line-height:1.05}
+.db-title em{font-style:normal;color:var(--red-ink)}
+.rubric{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.rub{border:2px solid var(--ink);background:var(--surface);padding:9px 11px}
+.rub .rl{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+.rub .rv{font-family:var(--mono);font-weight:700;font-size:20px;margin:2px 0 5px}
+.rub .bar{height:7px;background:var(--paper2);border:1.5px solid var(--ink)}
+.rub .bar i{display:block;height:100%;background:var(--rc,var(--blue))}
+.card{border:3px solid var(--ink);background:var(--surface);box-shadow:6px 6px 0 var(--ink);padding:15px 17px}
+.card h3{font-size:15px;font-weight:800;letter-spacing:.05em;margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.card h3 .g{width:11px;height:11px;flex:none}
+.card p,.card li{font-size:13.5px;line-height:1.55;font-weight:500}
+.card ul{list-style:none}
+.card li{padding:3px 0 3px 19px;position:relative}
+.card li::before{content:"";position:absolute;left:2px;top:10px;width:8px;height:8px;background:var(--yellow);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.card.warn{background:color-mix(in srgb,var(--red) 8%,var(--surface))}
+.card.good{background:color-mix(in srgb,var(--green) 8%,var(--surface))}
+.card.yellow{background:var(--yellow);color:var(--coal)}
+.crit-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.crit-table th,.crit-table td{border:1.5px solid var(--ink);padding:5px 7px;text-align:left;vertical-align:top}
+.crit-table th{background:var(--coal);color:var(--yellow);font-family:var(--mono);font-size:8.5px;letter-spacing:.08em}
+.v-met{color:var(--green);font-weight:700}.v-not{color:var(--red-ink);font-weight:700}.v-insuf{color:var(--amber);font-weight:700}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:340px}
+.quad div{border:2px solid var(--ink);padding:9px;font-family:var(--mono);font-size:9.5px;font-weight:700;text-align:center;background:var(--surface)}
+.quad div.hit{background:var(--yellow);color:var(--coal)}
+.tl{position:relative;height:74px;border:2px solid var(--ink);background:var(--paper);margin-top:8px;overflow:hidden}
+.tl .axis{position:absolute;left:0;right:0;top:36px;height:3px;background:var(--ink)}
+.tl .ev{position:absolute;top:12px;transform:translateX(-50%);text-align:center;width:86px}
+.tl .ev i{display:block;width:12px;height:12px;margin:0 auto;border:2px solid var(--ink);background:var(--ec,var(--red))}
+.tl .ev span{display:block;font-family:var(--mono);font-size:7.5px;font-weight:700;margin-top:4px;line-height:1.3}
+.tl .ev b{display:block;font-family:var(--mono);font-size:7px;color:var(--muted)}
+.actions{display:flex;gap:11px;flex-wrap:wrap}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mastery-row{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px dashed var(--hair);font-size:12px;font-weight:600}
+.mastery-row .bar{flex:1;height:9px;border:1.5px solid var(--ink);background:var(--paper2)}
+.mastery-row .bar i{display:block;height:100%;background:var(--mc,var(--blue))}
+.mastery-row .pct{font-family:var(--mono);font-size:10.5px;width:44px;text-align:right}
+.heat{display:grid;gap:3px}
+.heat .hcell{aspect-ratio:1;border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--mono);font-size:8px;font-weight:700;background:var(--paper)}
+.hist{width:100%;border-collapse:collapse;font-size:11px}
+.hist th,.hist td{border:1.5px solid var(--ink);padding:5px 7px;text-align:left}
+.hist th{background:var(--coal);color:var(--yellow);font-family:var(--mono);font-size:8.5px}
+.hist .replay{font-family:var(--mono);font-size:9.5px;border:2px solid var(--ink);background:var(--yellow);color:var(--coal);padding:2px 6px;cursor:pointer}
+.rev-card{border:3px solid var(--ink);background:var(--surface);box-shadow:10px 10px 0 var(--ink);padding:22px;max-width:700px;margin:0 auto}
+.rev-q{font-size:18px;font-weight:700;line-height:1.4;margin:12px 0 16px}
+.rev-opt{display:block;width:100%;text-align:left;border:2px solid var(--ink);background:var(--paper);padding:11px 13px;margin-bottom:9px;cursor:pointer;font-size:13.5px;font-weight:600}
+.rev-opt:hover{background:var(--yellow);color:var(--coal)}
+.rev-opt.correct{background:var(--green);color:#fff}
+.rev-opt.wrong{background:var(--red);color:#fff}
+/* studio */
+.studio-grid{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:start}
+.tpl-list{border:3px solid var(--ink);background:var(--surface);box-shadow:6px 6px 0 var(--ink);max-height:70vh;overflow:auto}
+.tpl-row{padding:9px 12px;border-bottom:2px solid var(--hair);cursor:pointer;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.tpl-row:hover{background:var(--paper)}
+.tpl-row.on{background:var(--coal);color:var(--yellow)}
+.tpl-row .st{margin-left:auto;font-family:var(--mono);font-size:8px;padding:2px 5px;border:1.5px solid currentColor}
+.stale{color:var(--red-ink)}
+.pipe{display:flex;flex-direction:column;gap:5px}
+.pipe-row{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:10.5px;font-weight:700;border:2px solid var(--ink);background:var(--paper);padding:6px 9px}
+.pipe-row .dot{width:10px;height:10px;border:2px solid var(--ink);flex:none}
+.pipe-row.pass .dot{background:var(--green)}
+.pipe-row.fail .dot{background:var(--red)}
+.pipe-row.warn .dot{background:var(--yellow)}
+.pipe-row .ct{margin-left:auto;color:var(--muted)}
+.sample-list{max-height:300px;overflow:auto;border:2px solid var(--ink)}
+.sample-row{padding:8px 10px;border-bottom:1px solid var(--hair);font-size:11.5px}
+.sample-row .mono{font-size:9px;color:var(--muted)}
+.modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px}
+.modal-scrim{position:absolute;inset:0;background:rgba(16,16,16,.62);border:none;cursor:pointer}
+.modal-sheet{position:relative;width:min(640px,100%);max-height:84vh;overflow:auto;background:var(--surface);border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);animation:sheetIn .3s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes sheetIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+.ms-band{background:var(--yellow);color:var(--coal);border-bottom:3px solid var(--coal);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ms-body{padding:18px}
+.ms-actions{display:flex;gap:11px;margin-top:16px;flex-wrap:wrap}
+.ms-actions .btn{flex:1;min-width:130px}
+.how-step{display:flex;gap:13px;padding:10px 0;border-bottom:2px dashed var(--hair)}
+.how-step svg{width:30px;height:30px;flex:none}
+.how-step h3{font-size:14px;font-weight:800;letter-spacing:.06em}
+.how-step p{font-size:13px;line-height:1.5;margin-top:3px;color:var(--body2)}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:2px dashed var(--hair)}
+.set-row .sl{font-weight:700;font-size:13.5px}
+.set-row .sd{font-size:11.5px;color:var(--muted);margin-top:2px}
+.toggle{width:50px;height:27px;border:3px solid var(--ink);background:var(--paper2);cursor:pointer;position:relative;flex:none}
+.toggle i{position:absolute;top:2px;left:2px;width:17px;height:17px;background:var(--ink);transition:left .15s}
+.toggle[aria-pressed="true"]{background:var(--yellow)}
+.toggle[aria-pressed="true"] i{left:25px}
+.theme-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.theme-btn{cursor:pointer;border:3px solid var(--ink);background:var(--surface);padding:11px 9px;display:flex;flex-direction:column;gap:5px;align-items:flex-start;box-shadow:4px 4px 0 var(--ink)}
+.theme-btn svg{width:24px;height:24px}
+.theme-btn .dn{font-weight:800;font-size:12px;letter-spacing:.08em}
+.theme-btn[aria-pressed="true"][data-theme="light"]{background:var(--yellow);color:var(--coal)}
+.theme-btn[aria-pressed="true"][data-theme="dark"]{background:var(--coal);color:#fff}
+.theme-btn[aria-pressed="true"][data-theme="auto"]{background:var(--blue);color:#fff}
+.content-log{font-family:var(--mono);font-size:10.5px;line-height:1.7;color:var(--body2)}
+#wipe{position:fixed;inset:0;z-index:1400;pointer-events:none}
+.wipe-bar{position:absolute;left:0;width:100%;height:33.5%;transform:translateX(-101%)}
+.wipe-bar:nth-child(1){top:0;background:var(--red)}.wipe-bar:nth-child(2){top:33.3%;background:var(--yellow)}.wipe-bar:nth-child(3){top:66.6%;background:var(--blue)}
+#confetti{position:fixed;inset:0;z-index:1300;pointer-events:none;overflow:hidden}
+.cf{position:absolute;will-change:transform,opacity}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1500;background:var(--coal);color:var(--yellow);border:3px solid var(--yellow);padding:9px 16px;font-family:var(--mono);font-size:11.5px;font-weight:700;animation:rise .3s both;max-width:90vw;text-align:center}
+@media (max-width:1020px){.studio-grid{grid-template-columns:1fr}.tpl-list{max-height:220px}}
+@media (max-width:960px){
+ .hero{grid-template-columns:1fr;min-height:0;gap:8px}
+ .hero-art{order:-1;min-height:200px;height:200px}
+ .a-circle{max-width:180px}.a-tri{max-width:125px}.a-square{max-width:58px}.a-ring{max-width:86px}.a-plus{max-width:36px}.a-dot{max-width:19px}
+ .play-grid{grid-template-columns:1fr}
+ #rail{position:static}
+ .dash-grid{grid-template-columns:1fr}
+}
+@media (max-width:760px){#hudCase,#hudDiff{display:none}}
+@media (max-width:560px){
+ :root{--hh:58px}
+ .brand-name{display:none}.hud{gap:5px}.hud-chip{font-size:10px;padding:4px 6px}
+ .icobtn{width:33px;height:33px}.icobtn svg{width:17px;height:17px}
+ .mode-btn .ds{display:none}.mode-btn{padding:10px 9px}.mode-btn .dn{font-size:12px}
+ .hero-actions .btn{width:100%}.tag-grid{grid-template-columns:1fr}
+ .sb-num{font-size:30px}.actions .btn{width:100%}
+ #btnInstruct{display:none}
+}
+@media (max-width:430px){.ver-chip{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation-duration:.001s!important;transition-duration:.001s!important}
+</style>
+</head>
+<body data-screen="title">
+<div class="bg" aria-hidden="true">
+ <div class="bg-layer" data-depth="10"><div class="bg-shape bg-ring"></div></div>
+ <div class="bg-layer" data-depth="20"><div class="bg-shape bg-quarter"></div><div class="bg-shape bg-plus"></div></div>
+ <div class="bg-layer" data-depth="32"><div class="bg-shape bg-tri"></div></div>
+</div>
+<header id="topbar">
+ <div class="brand">
+  <span class="brand-shapes" aria-hidden="true">
+   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:var(--blue)" stroke="currentColor" stroke-width="2.5"/></svg>
+   <svg viewBox="0 0 24 24"><polygon points="12,3 22,21 2,21" style="fill:var(--yellow)" stroke="currentColor" stroke-width="2.5"/></svg>
+   <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" style="fill:var(--red)" stroke="currentColor" stroke-width="2.5"/></svg>
+  </span>
+  <span class="brand-name">vektor<i>.</i></span>
+  <span class="ver-chip">v2.0</span>
+ </div>
+ <div class="hud">
+  <span class="hud-chip" id="hudCase">CASE <b id="caseVal">1/5</b></span>
+  <span class="hud-chip" id="hudDiff">DIFF <b id="diffVal">—</b></span>
+  <span class="hud-chip" id="hudScore">θ <span id="scoreVal">1000</span></span>
+  <button class="icobtn" id="btnLearn" data-action="learn" aria-label="Learner dashboard" title="Learner dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9" fill="currentColor"/><rect x="10" y="6" width="4" height="15" fill="currentColor"/><rect x="17" y="9" width="4" height="12" fill="currentColor"/></svg></button>
+  <button class="icobtn" id="btnInstruct" data-action="instruct" aria-label="Instructor dashboard" title="Instructor dashboard"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.4" fill="currentColor"/><circle cx="16.5" cy="9.5" r="2.6" fill="currentColor"/><path d="M2.5 20c0-3.6 2.5-6 5.5-6s5.5 2.4 5.5 6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14 20c.2-2.8 1.6-4.6 3.6-4.6 1.9 0 3.4 1.8 3.6 4.6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+  <button class="icobtn" id="btnStudio" data-action="studio" aria-label="Authoring studio" title="Authoring studio"><svg viewBox="0 0 24 24"><path d="M4 20l3.2-1 9.6-9.6-2.2-2.2L5 16.8 4 20z" fill="currentColor"/><path d="M15.6 6.2l2.2 2.2 1.6-1.6a1.55 1.55 0 0 0-2.2-2.2l-1.6 1.6z" fill="currentColor"/></svg></button>
+  <button class="icobtn" id="btnHelp" data-action="help-open" aria-label="How to play" title="How to play">?</button>
+  <button class="icobtn" id="btnSettings" data-action="settings-open" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><g fill="currentColor"><rect x="10.7" y="1.2" width="2.6" height="4.6"/><rect x="10.7" y="1.2" width="2.6" height="4.6" transform="rotate(45 12 12)"/><rect x="10.7" y="1.2" width="2.6" height="4.6" transform="rotate(90 12 12)"/><rect x="10.7" y="1.2" width="2.6" height="4.6" transform="rotate(135 12 12)"/><rect x="10.7" y="1.2" width="2.6" height="4.6" transform="rotate(180 12 12)"/><rect x="10.7" y="1.2" width="2.6" height="4.6" transform="rotate(225 12 12)"/><rect x="10.7" y="1.2" width="2.6" height="4.6" transform="rotate(270 12 12)"/><rect x="10.7" y="1.2" width="2.6" height="4.6" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="5.4" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/></svg></button>
+  <button class="icobtn" id="btnSound" data-action="sound" aria-label="Toggle sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24"><polygon points="3,9 8,9 14,4 14,20 8,15 3,15" fill="currentColor"/><path class="snd-wave" d="M16.5 8.5 Q19.5 12 16.5 15.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="snd-wave snd-wave2" d="M18.8 6 Q23.4 12 18.8 18" fill="none" stroke-width="2.2" stroke-linecap="round"/><line class="snd-mute" x1="16" y1="7" x2="23" y2="17" style="stroke:var(--red)" stroke-width="3" stroke-linecap="round"/></svg><span class="snd-dot"></span></button>
+  <button class="icobtn" id="btnExit" data-action="quit-open" aria-label="End rotation" title="End rotation"><svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18" stroke="#fff" stroke-width="3.4"/><line x1="18" y1="6" x2="6" y2="18" stroke="#fff" stroke-width="3.4"/></svg></button>
+ </div>
+</header>
+<main>
+<section id="screen-title"><div class="wrap"><div class="hero">
+ <div>
+  <p class="micro hero-micro enter">Generative DSM-5-TR reasoning · combinatorial engine</p>
+  <h1 class="wordmark" aria-label="vektor"><span>v</span><span>e</span><span>k</span><span>t</span><span class="wm-o"></span><span>r</span><span class="wm-stop"></span></h1>
+  <div class="wm-rule"><i class="s sq"></i><i class="s ci"></i><i class="s tr"></i></div>
+  <p class="tagline">Interview the <span class="tb">patient</span>.<br>Map the <span class="tr2">criteria</span>. Commit.</p>
+  <p class="subline">Cases are generated, not memorized: diagnosis templates × evidence atoms × lay-phrasing grammar × boring patient profiles, filtered by a declarative constraint pipeline and scored against a gold reasoning object. Ask in your own words — the engine scores the question tag, not the phrasing.</p>
+  <svg class="ecg" viewBox="0 0 600 44" preserveAspectRatio="none" aria-hidden="true"><path class="base" fill="none" stroke-width="2.5" pathLength="1200" d="M0,26 L52,26 L66,10 L74,40 L80,26 L150,26 L216,10 L224,40 L230,26 L300,26 L366,10 L374,40 L380,26 L450,26 L516,10 L524,40 L530,26 L600,26"/><path class="pulse" fill="none" stroke-width="3" pathLength="1200" d="M0,26 L52,26 L66,10 L74,40 L80,26 L150,26 L216,10 L224,40 L230,26 L300,26 L366,10 L374,40 L380,26 L450,26 L516,10 L524,40 L530,26 L600,26"/></svg>
+  <p class="micro" style="margin-bottom:9px">Generation mode</p>
+  <div class="mode-row" id="modeRow" role="group" aria-label="Generation mode"></div>
+  <div class="gen-console" id="genConsole" hidden></div>
+  <div class="stat-strip" id="statStrip"></div>
+  <div class="hero-actions">
+   <button class="btn btn-red" data-action="begin">Begin rotation · 5 cases ▸</button>
+   <button class="btn btn-yellow" data-action="review" id="btnReview">Review due · 0</button>
+   <button class="btn" data-action="help-open">How to play</button>
+  </div>
+  <p class="hero-meta" id="heroMeta"></p>
+ </div>
+ <div class="hero-art" aria-hidden="true">
+  <div class="a a-beam"></div><div class="a a-circle"></div><div class="a a-tri"></div><div class="a a-square"></div>
+  <div class="a a-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" style="stroke:var(--ink)" stroke-width="3" stroke-dasharray="2 9"/><circle cx="50" cy="50" r="30" fill="none" style="stroke:var(--red)" stroke-width="4" stroke-dasharray="47 142"/></svg></div>
+  <div class="a a-plus"><svg viewBox="0 0 60 60"><rect x="22" y="2" width="16" height="56" style="fill:var(--yellow);stroke:var(--ink)" stroke-width="3"/><rect x="2" y="22" width="56" height="16" style="fill:var(--yellow);stroke:var(--ink)" stroke-width="3"/></svg></div>
+  <div class="a a-dot"></div>
+ </div>
+</div></div></section>
+
+<section id="screen-play" hidden><div class="wrap">
+ <div class="stepper" id="stepper"></div>
+ <div class="play-grid">
+  <article class="sheet" id="chart"></article>
+  <aside id="rail"><div class="panel blue" id="stagePanel"></div></aside>
+ </div>
+</div></section>
+<section id="screen-debrief" hidden><div class="wrap"><div class="debrief" id="debriefBody"></div></div></section>
+<section id="screen-summary" hidden><div class="wrap"><div class="debrief" id="summaryBody"></div></div></section>
+<section id="screen-learn" hidden><div class="wrap"><div class="debrief" id="learnBody"></div></div></section>
+<section id="screen-instruct" hidden><div class="wrap"><div class="debrief" id="instructBody"></div></div></section>
+<section id="screen-studio" hidden><div class="wrap"><div class="debrief" id="studioBody"></div></div></section>
+<section id="screen-review" hidden><div class="wrap"><div id="reviewBody"></div></div></section>
+</main>
+
+<div class="modal" id="modalHelp" hidden role="dialog" aria-modal="true" aria-label="How to play"><button class="modal-scrim" data-action="help-close" aria-label="Close"></button><div class="modal-sheet"><div class="ms-band"><span class="micro">Anleitung — the reasoning loop</span><button class="icobtn" data-action="help-close" aria-label="Close" style="width:32px;height:32px;background:var(--red)"><svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18" stroke="#fff" stroke-width="3.4"/><line x1="18" y1="6" x2="6" y2="18" stroke="#fff" stroke-width="3.4"/></svg></button></div><div class="ms-body" id="helpBody"></div></div></div>
+<div class="modal" id="modalSettings" hidden role="dialog" aria-modal="true" aria-label="Settings"><button class="modal-scrim" data-action="settings-close" aria-label="Close"></button><div class="modal-sheet"><div class="ms-band"><span class="micro">Einstellungen — settings</span><button class="icobtn" data-action="settings-close" aria-label="Close" style="width:32px;height:32px;background:var(--red)"><svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18" stroke="#fff" stroke-width="3.4"/><line x1="18" y1="6" x2="6" y2="18" stroke="#fff" stroke-width="3.4"/></svg></button></div><div class="ms-body" id="settingsBody"></div></div></div>
+<div class="modal" id="modalMethods" hidden role="dialog" aria-modal="true" aria-label="Methods and compliance"><button class="modal-scrim" data-action="methods-close" aria-label="Close"></button><div class="modal-sheet"><div class="ms-band"><span class="micro">Methodik — methods, safety & governance</span><button class="icobtn" data-action="methods-close" aria-label="Close" style="width:32px;height:32px;background:var(--red)"><svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18" stroke="#fff" stroke-width="3.4"/><line x1="18" y1="6" x2="6" y2="18" stroke="#fff" stroke-width="3.4"/></svg></button></div><div class="ms-body" id="methodsBody"></div></div></div>
+<div class="modal" id="modalQuit" hidden role="dialog" aria-modal="true" aria-label="End rotation"><button class="modal-scrim" data-action="quit-cancel" aria-label="Cancel"></button><div class="modal-sheet" style="width:min(430px,100%)"><div class="ms-band" style="background:var(--red);color:#fff"><span class="micro">Rotation beenden?</span></div><div class="ms-body"><p style="font-size:14.5px;font-weight:500;line-height:1.55">End this rotation? Uncommitted case progress is discarded; completed cases stay in your record.</p><div class="ms-actions"><button class="btn btn-blue btn-sm" data-action="quit-cancel">Keep working</button><button class="btn btn-red btn-sm" data-action="quit-confirm">End rotation</button></div></div></div></div>
+<div class="modal" id="modalPicker" hidden role="dialog" aria-modal="true" aria-label="Attach evidence"><button class="modal-scrim" data-action="picker-close" aria-label="Cancel"></button><div class="modal-sheet"><div class="ms-band"><span class="micro" id="pickerTitle">Attach evidence</span></div><div class="ms-body" id="pickerBody"></div></div></div>
+<div id="wipe" aria-hidden="true"><div class="wipe-bar"></div><div class="wipe-bar"></div><div class="wipe-bar"></div></div>
+<div id="confetti" aria-hidden="true"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+"use strict";
+/* ================= VEKTOR v2.0 · generative engine ================= */
+const VERSION="2.0.0",GEN_VER="gen-2.0.0",RULESET_VER="rules-2.0.0",DSM_VER="DSM-5-TR",REVIEW_DATE="2026-12-29";
+console.log("%cVEKTOR%c v"+VERSION+" · "+GEN_VER+" · "+DSM_VER,"background:#101010;color:#FFDE17;font-weight:bold;padding:3px 8px","color:#BE1E2D;font-weight:bold");
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=id=>document.getElementById(id);
+const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FINE=matchMedia("(pointer: fine)").matches;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const pct=v=>Math.round(v*100);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const shuffle=(a,r)=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor((r?r():Math.random())*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
+const dayMs=86400000;
+const fmtDate=d=>new Date(d).toISOString().slice(0,10);
+const fmtTime=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+function shapeSVG(k,f,sz){const s=sz||24;const inner=k==="circle"?`<circle cx="12" cy="12" r="9" style="fill:${f}" stroke="currentColor" stroke-width="2.5"/>`:k==="tri"?`<polygon points="12,3 22,21 2,21" style="fill:${f}" stroke="currentColor" stroke-width="2.5"/>`:`<rect x="3.5" y="3.5" width="17" height="17" style="fill:${f}" stroke="currentColor" stroke-width="2.5"/>`;return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${inner}</svg>`}
+/* ---------- theme / motion ---------- */
+const mqDark=matchMedia("(prefers-color-scheme: dark)");
+let themePref=LS.get("vektor.theme","auto");if(!["light","dark","auto"].includes(themePref))themePref="auto";
+let motionOn=LS.get("vektor.motion",true);
+const resolvedTheme=()=>themePref==="auto"?(mqDark.matches?"dark":"light"):themePref;
+function applyTheme(){const r=resolvedTheme();document.documentElement.dataset.theme=r;document.documentElement.dataset.motion=motionOn?"on":"off";$("metaTheme").setAttribute("content",r==="dark"?"#151310":"#F3EDE3");document.querySelectorAll(".theme-btn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.theme===themePref?"true":"false"));const st=$("themeStatus");if(st)st.textContent="DEVICE "+(mqDark.matches?"DARK":"LIGHT")+" · ACTIVE "+r.toUpperCase()}
+const onSys=()=>{if(themePref==="auto")applyTheme()};
+if(mqDark.addEventListener)mqDark.addEventListener("change",onSys);else if(mqDark.addListener)mqDark.addListener(onSys);
+/* ---------- audio: objects + nature ---------- */
+let AC=null,master=null,noiseBuf=null,soundOn=LS.get("vektor.sound",true);
+function ensureAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=soundOn?.5:0;master.connect(AC.destination);noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null}}if(AC&&AC.state==="suspended")AC.resume()}
+const jit=m=>1+(Math.random()-.5)*m;
+function tone(o){if(!AC||!soundOn)return;const{f=440,f2=0,type="sine",t=0,d=.2,g=.2}=o;const now=AC.currentTime+t;const osc=AC.createOscillator(),v=AC.createGain();osc.type=type;osc.frequency.setValueAtTime(f*jit(.05),now);if(f2)osc.frequency.exponentialRampToValueAtTime(Math.max(20,f2),now+d);v.gain.setValueAtTime(.0001,now);v.gain.exponentialRampToValueAtTime(g,now+.006);v.gain.exponentialRampToValueAtTime(.0001,now+d);osc.connect(v);v.connect(master);osc.start(now);osc.stop(now+d+.06)}
+function noise(o){if(!AC||!soundOn)return;const{t=0,d=.1,g=.2,type="bandpass",f=2000,f2=0,q=1}=o;const now=AC.currentTime+t;const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;const flt=AC.createBiquadFilter();flt.type=type;flt.frequency.setValueAtTime(f*jit(.08),now);flt.Q.value=q;if(f2)flt.frequency.exponentialRampToValueAtTime(f2,now+d);const v=AC.createGain();v.gain.setValueAtTime(.0001,now);v.gain.exponentialRampToValueAtTime(g,now+.008);v.gain.exponentialRampToValueAtTime(.0001,now+d);src.connect(flt);flt.connect(v);v.connect(master);src.start(now);src.stop(now+d+.06)}
+const SFX={
+ tap(){noise({d:.03,f:2600,g:.22,q:1.2});tone({f:190,f2:110,d:.05,g:.2})},
+ hover(){noise({d:.012,f:4200,type:"highpass",g:.045})},
+ type(){noise({d:.015,f:2500,type:"highpass",g:.08});tone({f:1500*jit(.3),type:"square",d:.012,g:.025})},
+ paper(){noise({f:900,f2:2600,d:.18,g:.14,q:.7});noise({t:.05,f:3200,type:"highpass",d:.08,g:.06})},
+ knock(){tone({f:160,f2:90,d:.07,g:.3});noise({type:"lowpass",f:500,d:.05,g:.25})},
+ pin(){tone({f:1200,type:"triangle",d:.04,g:.12});tone({f:1800,t:.04,d:.03,g:.08})},
+ flag(){tone({f:880,type:"triangle",d:.06,g:.12});tone({f:1320,t:.06,d:.08,g:.1})},
+ stamp(){noise({type:"lowpass",f:420,d:.09,g:.5});tone({f:95,f2:50,d:.12,g:.4});noise({f:1500,d:.02,g:.13,t:.005})},
+ wind(){noise({f:500,f2:2200,d:.3,g:.13,q:.6})},
+ bird(){tone({f:1400,f2:2100,d:.09,g:.1});tone({f:1800,f2:2400,t:.1,d:.08,g:.08})},
+ good(){SFX.stamp();SFX.bird();tone({f:659,type:"triangle",t:.16,d:.4,g:.14});tone({f:988,type:"triangle",t:.26,d:.5,g:.13})},
+ bad(){SFX.stamp();tone({f:110,type:"sawtooth",t:.06,d:.16,g:.1});tone({f:82,type:"sawtooth",t:.22,d:.22,g:.1})},
+ deny(){tone({f:160,type:"square",d:.07,g:.08});tone({f:120,type:"square",t:.09,d:.08,g:.08})},
+ select(){tone({f:520,type:"triangle",d:.05,g:.12});tone({f:780,type:"triangle",t:.06,d:.06,g:.12})},
+ toggle(on){const a=on?1900:2500,b=on?2500:1500;noise({d:.02,f:a,g:.18,q:2});noise({t:.06,d:.02,f:b,g:.18,q:2})},
+ lever(){tone({f:150,f2:65,d:.1,g:.32});noise({type:"lowpass",f:700,d:.06,g:.28});SFX.wind()},
+ fanfare(){SFX.stamp();[523,659,784,1046].forEach((f,i)=>tone({f,type:"triangle",t:.1+i*.11,d:.5,g:.13}));SFX.bird()}
+};
+function applyGain(){if(AC&&master)master.gain.setTargetAtTime(soundOn?.5:0,AC.currentTime,.01)}
+function updateSoundBtn(){$("btnSound").setAttribute("aria-pressed",soundOn?"true":"false")}
+/* ================= DATA (versioned, exportable) ================= */
+const DATA={dsm_version:DSM_VER,generator_version:GEN_VER,ruleset_version:RULESET_VER,review_date:REVIEW_DATE};
+DATA.reviewers=[{id:"r-reyes",name:"Dr. A. Reyes, MD",role:"Psychiatry · advisory board"},{id:"r-chen",name:"Dr. M. Chen, PhD",role:"Clinical psychology · advisory board"},{id:"r-okafor",name:"Dr. S. Okafor, MD",role:"Consultation-liaison · safety reviewer"}];
+DATA.questionTags=[["history","History","var(--c1)"],["mse","Mental status","var(--c2)"],["risk","Risk & safety","var(--c3)"],["substance","Substance use","var(--c4)"],["medical","Medical / labs","var(--c5)"],["family","Family history","var(--c6)"],["social","Social / culture","var(--c7)"],["functioning","Functioning","var(--c8)"],["timeline","Timeline / course","var(--c1)"],["culture","Cultural formulation","var(--c2)"],["collateral","Collateral","var(--c3)"]];
+DATA.tagKeys=DATA.questionTags.map(t=>t[0]);
+DATA.tagColor=Object.fromEntries(DATA.questionTags.map(t=>[t[0],t[2]]));
+DATA.occupations=["accountant","bus driver","graduate student","nurse","carpenter","teacher","barista","librarian","electrician","chef","retail manager","software tester","postal carrier","dental hygienist","forklift operator","archivist","physiotherapist","taxi driver","florist","baker","security guard","translator","lab technician","plumber","social worker","optometrist","driving instructor","warehouse picker","radio producer","veterinary assistant","bank teller","painter","machinist","receptionist","courier","landscaper","phlebotomist","tailor","brewer","data analyst","fishmonger","stagehand","midwife","locksmith","notary","glazier","roofer","barber","actuary","ferry deckhand","glassblower","proofreader","paramedic","surveyor","beekeeper","bookbinder","signwriter","piano tuner","dock clerk","pattern maker"];
+DATA.households=["lives alone","lives with a partner","lives with two roommates","multigenerational home","shared custody, kids every other week","lives with parents","lives with a sibling","co-op housing","lives with adult child","long-distance partner","lives with grandparents","single parent of one","single parent of three","lives in a dorm","group home","lives with a close friend","married, no children","married, two children","empty nest","lives above the family shop","seasonal work housing","lives with an aunt","commuter marriage","lives alone with a dog","lives alone with two cats","co-housing community","lives with a foster teen","split household across cities","lives in a studio alone","lives with a cousin","three-generation apartment","lives with a partner and a newborn","lives near extended family","lives far from family","weekend-only household","lives with a roommate who travels","lives in a converted garage","lives with a partner who works nights","lives alone, family nearby","lives alone, family abroad"];
+DATA.cultures=[["a close-knit Greek family","Mourning and family obligation are expressed collectively; grief idioms are normative."],["a Somali-Canadian community","Distress may be somatic and communal; faith framing is a resource, not a symptom."],["a Punjabi Sikh family","Family honour and service shape disclosure; ask about private vs public functioning."],["a secular Québécois household","Direct psychological language is common; do not over-read idiom as pathology."],["a Filipino Catholic family","Endurance framing ('tiis') may minimize symptoms; collateral helps."],["an Ashkenazi Jewish family","Intergenerational vigilance is context, not paranoia."],["a Nigerian Pentecostal community","Spiritual attribution may coexist with insight; clergy pathways delay care."],["a Métis family in Manitoba","Kinship networks are protective; land and community loss are contextual."],["a Han Chinese family","Somatization and academic pressure framing are common idioms."],["a Tamil Hindu family","Family decision-making is collective; autonomy expectations differ."],["a Mexican-American family","Familismo shapes disclosure; 'nervios' is an idiom, not a diagnosis."],["a Lebanese Maronite family","Community reputation affects help-seeking; ask privately."],["a Ukrainian Orthodox family","Stoicism may mask severity; quantify function."],["a Jamaican-Canadian family","Strength framing ('strong back') may minimize distress."],["a Korean Presbyterian family","Achievement pressure is contextual; assess private impairment."],["a Persian Iranian family","'Delgiri' (heavy heart) is a grief idiom; distinguish from MDD."],["a Vietnamese Buddhist family","Karma framing may shape attribution; not delusional."],["a Polish Catholic family","Duty framing may delay self-care; collateral useful."],["a Scottish working-class family","Dry humour may minimize; ask concretely."],["a Ghanaian Methodist family","Communal coping is protective; assess individual function."],["a Brazilian Catholic family","Expressive somatic idiom is normative."],["a Japanese Shinto-Buddhist family","Honne/tatemae disclosure gap; collateral clarifies."],["a Turkish Muslim family","Family mediation of care is normative."],["an Italian Catholic family","Expressive distress is normative; quantify impairment."],["a secular Danish household","Understatement may mask severity; ask concretely."]];
+DATA.settings=["urban walk-in clinic","university counselling service","emergency department","community mental health centre","rural family practice","inpatient consultation-liaison service","telepsychiatry intake","school-based clinic","court-referred evaluation","occupational health clinic","primary care co-located behavioural health","crisis stabilization unit","perinatal clinic","geriatric outreach visit","refugee health clinic","college disability office","workplace EAP intake","mobile outreach van","pharmacy referral clinic","sleep clinic referral"];
+DATA.names=["Amara Okafor","Jonas Weber","Priya Raman","Mateo Alvarez","Ingrid Larsen","Kwame Mensah","Sofia Rossi","Daniel Cohen","Yuki Sato","Leila Haddad","Owen Murphy","Nadia Petrova","Samuel Adeyemi","Clara Voss","Rafael Santos","Hana Kim","Tomas Novak","Aisha Bello","Erik Johansson","Maya Gupta","Rosa Delgado","Peter Keller","Fatima Zahra","Liam O'Brien","Anouk De Vries","Chen Wei","Mariam Gevorgyan","Diego Fuentes","Astrid Nilsen","Kofi Asante"];
+DATA.languages=["English","French","Spanish","Punjabi","Tagalog","Mandarin","Arabic","Ukrainian","Korean","Farsi","Vietnamese","Polish","Jamaican Patois","Greek","Tamil","Portuguese","Japanese","Turkish","Italian","Danish"];
+DATA.literacy=["high health literacy","moderate health literacy","limited health literacy","prefers plain language","uses medical terms from the internet"];
+DATA.temperament=["guarded","forthcoming","minimizing","verbose","tearful","dry-humoured","anxious","flat","apologetic","matter-of-fact"];
+DATA.neutral=["commutes 40 minutes by bus","follows a baking show","keeps a balcony herb garden","a brother works in logistics","supports a second-division football club","collects postcards","walks a neighbour's dog on Tuesdays","plays in a casual board-game group","prefers night shifts","grows tomatoes competitively","listens to true-crime podcasts","volunteers at a repair café","does cryptic crosswords","sings in a community choir","restores an old bicycle","keeps a bullet journal"];
+DATA.wrappers=[["plain",s=>s],["minimize",s=>"Honestly it's probably nothing, but "+s.charAt(0).toLowerCase()+s.slice(1)],["external",s=>"Work thinks I'm just stressed. The truth is "+s.charAt(0).toLowerCase()+s.slice(1)],["collateral",s=>"My sister puts it better than me: “"+s+"”"],["metaphor",s=>"It's like I'm underwater — "+s.charAt(0).toLowerCase()+s.slice(1)],["somatic",s=>"I mostly feel it in my body: "+s.charAt(0).toLowerCase()+s.slice(1)],["hesitant",s=>"I don't know how to say this… "+s.charAt(0).toLowerCase()+s.slice(1)],["contrast",s=>"People assume I'm fine. Actually "+s.charAt(0).toLowerCase()+s.slice(1)]];
+DATA.coursePatterns=["single episode","recurrent","chronic","episodic with residual","prodromal","rapid-cycling","seasonal","postpartum onset","bereavement-adjacent onset"];
+/* criteria + atoms */
+const C=(id,kind,text,req=true)=>({id,kind,text,req});
+const ATOMS={};
+function A(id,dx,crit,val,tag,lay,clin,sal=2,contra=[]){ATOMS[id]={id,dx,crit,val,tag,lay:Array.isArray(lay)?lay:[lay],clin,sal,contra}}
+/* shared atoms */
+A("sub_neg","*","exc_sub","met","substance",["I don't use drugs, and alcohol is maybe two beers a week.","Nothing recreational. I barely drink."],"No substance use; tox negative.",1);
+A("sub_heavy","*","exc_sub","not","substance",["I drink most nights to take the edge off.","Drinking is how I cope, honestly."],"Heavy daily alcohol use.",3,["sub_neg"]);
+A("sub_quant","*","exc_sub","met","substance",["When you actually count it: two beers a week, never more.","I said 'most nights' but it's really two a week."],"Quantified: 2 drinks/week; not physiological.",1);
+A("med_norm","*","exc_med","met","medical",["My labs were all normal, they said.","Bloods and thyroid checked — fine."],"Medical workup normal.",1);
+A("med_thy","*","exc_med","not","medical",["I've lost weight although I eat more, and I'm always hot.","My heart races even sitting still; I'm sweating all the time."],"TSH suppressed, free T4 high; thyrotoxicosis.",3,["med_norm"]);
+A("mania_no","*","exc_mania","met","history",["I've never had a stretch of needing no sleep and feeling on top of the world.","No 'highs' like that, ever."],"No manic/hypomanic history.",2);
+A("mania_yes","*","exc_mania","not","collateral",["My brother says last spring I talked for days without sleeping and bought a van I didn't need.","There was a week I felt invincible and didn't sleep."],"Prior hypomanic/manic episode per collateral.",3,["mania_no"]);
+A("imp_work","*","imp","met","functioning",["I'm missing shifts and my manager has noticed.","I can't get through a workday."],"Occupational impairment.",2);
+A("imp_soc","*","imp","met","functioning",["I've stopped seeing people. Even family calls feel like work.","I cancelled everything I used to enjoy."],"Social withdrawal/impairment.",2);
+A("col_unreach","*","*","insuf","collateral",["My sister would know, but her phone's disconnected. I can't reach anyone.","No one can confirm dates for me."],"Collateral unavailable.",1);
+/* MDD */
+A("m_mood","mdd","A1","met","history",["I don't enjoy anything anymore. I get up at 4 and stare at the wall.","Everything is grey. I cry at commercials."],"Depressed mood most of day.",3);
+A("m_anh","mdd","A2","met","history",["Food tastes like cardboard. Choir used to be my thing — not now.","Even my daughter's calls feel like homework."],"Anhedonia.",3);
+A("m_sleep","mdd","A3","met","history",["I wake at 4 and can't get back to sleep.","Sleep is broken; I'm up before dawn."],"Early morning waking.",2);
+A("m_app","mdd","A4","met","history",["I've lost six kilos without trying.","I forget to eat."],"Appetite/weight change.",2);
+A("m_fat","mdd","A5","met","history",["My arms feel leaden by noon.","Showering takes planning."],"Fatigue/energy loss.",2);
+A("m_guilt","mdd","A6","met","history",["I keep thinking they'd be better off without me.","I feel like a burden to everyone."],"Worthlessness/guilt.",3);
+A("m_conc","mdd","A7","met","mse",["I read the same paragraph five times.","I lose the thread mid-sentence."],"Concentration impairment.",2);
+A("m_psy","mdd","A8","met","mse",["Everything I do is in slow motion, my family says.","I move and talk slowly."],"Psychomotor retardation.",2);
+A("m_si","mdd","A9","met","risk",["Sometimes I think they'd be better off without me. No plan, though.","I wish I wouldn't wake up. I wouldn't act on it."],"Passive SI, no plan/intent.",3);
+A("m_dur","mdd","dur","met","timeline",["It's been about six weeks of this.","Since around Thanksgiving, most days."],"≥2 weeks.",2);
+A("m_dur_short","mdd","dur","not","timeline",["It's only been five days.","Just under a week."],"<2 weeks.",2);
+A("m_vague","mdd","dur","insuf","timeline",["Months? A year? I honestly can't date it.","I can't remember when it started."],"Duration unascertainable.",1);
+/* bipolar */
+A("b_energy","bipolar1","A1","met","history",["Four days of no sleep and I repainted the house at 3 a.m.","I feel like I've had ten coffees but I haven't."],"Elevated mood + energy.",3);
+A("b_grand","bipolar1","A2","met","history",["I'm going to patent a thing that changes shipping.","I have a plan that will make us rich by Friday."],"Grandiosity.",3);
+A("b_sleep","bipolar1","A3","met","history",["I don't need sleep. Two hours is plenty.","Sleep feels like a waste of time."],"Decreased need for sleep.",3);
+A("b_press","bipolar1","A4","met","mse",["I talk over everyone; my family says I'm 'broadcasting'.","Words come faster than I can say them."],"Pressured speech.",2);
+A("b_risk","bipolar1","A5","met","risk",["I spent the savings on the patent. I drove through the night.","I bought a van I didn't need."],"Risky behavior.",3);
+A("b_psy","bipolar1","psy","met","mse",["The neighbours send messages through the radio.","I hear a voice naming my thoughts."],"Mood-congruent psychosis.",3);
+A("b_dur","bipolar1","dur","met","timeline",["Five days like this, and they want to admit me.","A week of this."],"≥1 week or hospitalized.",2);
+A("b2_hypo","bipolar2","A1","met","collateral",["Last spring I talked for days, slept little, started three businesses — then crashed.","There was a four-day stretch I felt brilliant and didn't sleep."],"Hypomania ≥4 days, no marked impairment.",3);
+A("b2_dep","bipolar2","A2","met","history",["Then the crash: weeks of grey.","The low after the high lasted a month."],"Major depressive episode.",2);
+/* anxiety */
+A("g_worry","gad","A1","met","history",["I worry about everything — money, the kids, the car, the news.","My head never stops listing what could go wrong."],"Excessive multi-domain worry.",3);
+A("g_ctrl","gad","A2","met","history",["I can't switch it off even when I try.","Reassurance lasts ten minutes."],"Uncontrollable worry.",2);
+A("g_rest","gad","B1","met","history",["I'm keyed up, on edge.","I can't sit still."],"Restlessness.",2);
+A("g_fat","gad","B2","met","history",["I'm exhausted by the worry.","Worrying tires me out."],"Fatigue.",2);
+A("g_conc","gad","B3","met","mse",["My mind goes blank at work.","I can't focus because of the worry."],"Concentration.",2);
+A("g_irr","gad","B4","met","history",["I snap at the kids.","I'm irritable all day."],"Irritability.",2);
+A("g_mus","gad","B5","met","history",["My shoulders are knots.","My jaw aches from clenching."],"Muscle tension.",2);
+A("g_sleep","gad","B6","met","history",["I lie awake running scenarios.","Sleep is shallow."],"Sleep disturbance.",2);
+A("g_dur","gad","dur","met","timeline",["More days than not for eight months.","Since last winter, most days."],"≥6 months.",2);
+A("p_attack","panic","A1","met","history",["My heart explodes, I shake, I feel I'm dying — it peaks in five minutes.","Out of nowhere, even relaxing, a surge of terror."],"Unexpected panic, peaks in minutes.",3);
+A("p_worry","panic","A2","met","history",["For a month I've dreaded the next one; I stopped the bus.","I scan for exits now."],"≥1 month worry/avoidance.",2);
+A("p_med","panic","exc_med","met","medical",["ECG and thyroid were normal.","Holter normal."],"Medical exclusion.",2);
+/* OCD */
+A("o_obs","ocd","A1","met","history",["My head shows my family burning if I don't check. I don't want the picture.","The thought is the opposite of me; it horrifies me."],"Ego-dystonic obsessions.",3);
+A("o_comp","ocd","A2","met","history",["I check the stove eight times before I can leave.","I count to eight or the picture stays."],"Compulsions.",3);
+A("o_time","ocd","B","met","functioning",["It eats ninety minutes every morning.","I'm late to work every day from checking."],">1 h/day.",2);
+A("o_insight","ocd","S","met","mse",["I know the stove is off. I check anyway.","I know it's stupid."],"Insight preserved.",2);
+/* trauma */
+A("t_trauma","ptsd","A","met","history",["I survived the apartment fire.","The collision — I still see the headlights."],"Criterion A trauma.",3);
+A("t_intr","ptsd","B","met","history",["I smell smoke in empty rooms; I see the hallway when I close my eyes.","Nightly nightmares, flashbacks."],"Intrusion.",3);
+A("t_avoid","ptsd","C","met","history",["I avoid the old street, the news, talking about it.","I stopped sleeping in the bedroom."],"Avoidance.",2);
+A("t_neg","ptsd","D","met","history",["I blame myself for not getting the neighbour out. I feel numb.","Detached, guilty."],"Negative cognitions/mood.",2);
+A("t_arous","ptsd","E","met","mse",["I'm startled, irritable, sleeping three hours.","I scan exits constantly."],"Arousal.",2);
+A("t_dur_long","ptsd","F","met","timeline",["Six weeks since the fire.","Two months of this."],">1 month.",3);
+A("t_dur_short","acutestress","F","met","timeline",["Ten days since the fire.","It's been a week and a half."],"3 days–1 month.",3);
+A("t_dur_mid","acutestress","F","not","timeline",["Six weeks now.","Two months."],">1 month (rules out ASD).",2);
+A("a_stress","adjustment","A","met","timeline",["Since the layoff I've been low and snappy.","After the move I can't settle."],"Within 3 months of stressor.",2);
+A("a_prop","adjustment","B","met","functioning",["It's more than the situation warrants, my wife says.","I'm not coping like others would."],"Out-of-proportion distress/impairment.",2);
+A("a_notfull","adjustment","C","met","history",["It's not like the fire people describe; no flashbacks.","I'm low but I still enjoy things sometimes."],"Does not meet full other disorder.",2);
+/* psychosis */
+A("s_voice","schizophrenia","A1","met","mse",["A running commentary voices my actions.","Two voices discuss me."],"Hallucinations.",3);
+A("s_del","schizophrenia","A2","met","mse",["The transit authority implants routes in my teeth.","My thoughts are being read at the depot."],"Delusions.",3);
+A("s_neg","schizophrenia","A3","met","mse",["I don't initiate anything; my face is flat, they say.","I've stopped feeling much."],"Negative symptoms.",2);
+A("s_dur","schizophrenia","C","met","timeline",["Fourteen months of this, slowly worse.","Over a year."],"≥6 months.",3);
+A("s_moodbrief","schizophrenia","D","met","timeline",["Two short lows, three weeks each; the voices never stopped.","The voices stay even when mood is fine."],"Mood brief relative to psychosis.",3);
+A("s_decl","schizophrenia","B","met","functioning",["Lost the job, hygiene slipping, isolated.","I stopped leaving the flat."],"Functional decline.",2);
+/* delirium / NCD */
+A("d_acute","delirium","A1","met","mse",["Who are these people in my room? I can't follow what you say.","I drift off mid-question."],"Attention/awareness disturbance.",3);
+A("d_fluc","delirium","A2","met","timeline",["Since yesterday evening, worse at night; sleepy by day.","It comes and goes hour to hour."],"Acute, fluctuating.",3);
+A("d_cog","delirium","B","met","mse",["I don't know where I am; the shadows look like people.","Months backwards? I can't."],"Cognitive disturbance.",2);
+A("d_med","delirium","D","met","medical",["A urine infection, fever, and they started an opioid yesterday.","Sodium was low; I'm dehydrated."],"Medical/substance cause.",3);
+A("n_decl","majorncd","A","met","collateral",["Two years of slow decline; her bills went unpaid, then the stove.","Gradual memory loss over years, attention fine."],"Insidious cognitive decline.",3);
+A("n_indep","majorncd","B","met","functioning",["She can't manage medications or money alone now.","Needs help with daily tasks."],"Loss of independence.",2);
+A("n_nodel","majorncd","C","met","timeline",["No sudden change; it's been gradual.","Steady decline, not fluctuating."],"Not delirium.",2);
+/* withdrawal */
+A("w_cess","alcoholwd","A","met","substance",["I cut down 36 hours ago after a litre of spirits daily.","Stopped drinking two days ago after years of heavy use."],"Cessation of heavy use.",3);
+A("w_trem","alcoholwd","B1","met","mse",["Hands shaking, sweating, nauseated; the walls breathe.","Tremor, pulse 118, BP up."],"Autonomic hyperactivity.",3);
+A("w_time","alcoholwd","B2","met","timeline",["It started hours after the last drink.","Symptoms track the last drink."],"Hours–days timing.",3);
+A("w_seiz","alcoholwd","risk","met","risk",["No prior withdrawal seizures, but I'm scared of one.","I've heard people fit from stopping."],"Seizure risk window.",3);
+/* induced / medical */
+A("i_ster","subdep","B","met","substance",["It began four days after the prednisone started.","The mood crash tracks the steroid dose."],"Medication temporal onset.",3);
+A("i_noprior","subdep","C","met","history",["I've never had a depression before this.","No prior episodes."],"No independent history.",2);
+A("x_thy","anxmed","B","met","medical",["TSH nearly zero, T4 high, a goitre; sister has Graves'.","Thyroid overactive, they said."],"Medical cause.",3);
+A("x_const","anxmed","A","met","history",["The anxiety is constant, not in attacks.","Always on edge, not sudden surges."],"Anxiety predominates.",2);
+/* autism / social */
+A("u_soc","autism","A","met","history",["I script conversations; eye contact is like staring into the sun.","Reciprocity is exhausting; I want friends but it's manual."],"Social-communication deficits.",3);
+A("u_rrb","autism","B","met","history",["I need sameness; I know every tram route; supermarkets overload me.","I lined up toys as a kid; meltdowns at assemblies."],"Restricted/repetitive + sensory.",3);
+A("u_early","autism","C","met","collateral",["My mother says I was a 'little professor' at four.","Since early childhood, per parent."],"Early developmental onset.",3);
+A("sa_fear","socialanx","A","met","history",["I dread being watched; I blush and shake at presentations.","I fear negative evaluation in groups."],"Scrutiny fear.",3);
+A("sa_avoid","socialanx","B","met","functioning",["I avoid meetings and parties; endured with dread.","I turned down a promotion to avoid presenting."],"Avoidance.",2);
+A("sa_dur","socialanx","C","met","timeline",["Since secondary school, over six months.","Years of this."],"≥6 months, adolescent onset.",2);
+A("sa_early","socialanx","D","met","collateral",["As a child I was reciprocal and flexible; this started in teens.","No early childhood differences."],"No early ASD history.",2);
+/* malingering / grief / AUD / unspec */
+A("mal_gain","malingering","A","met","social",["The disability claim was filed the same week; a coworker heard me plan the payout.","The symptoms started when the lawsuit began."],"External incentive.",3);
+A("mal_incon","malingering","B","met","mse",["I can't recall my name, yet I navigate the building fine; symptoms vanish unobserved.","'Don't know' answers, intact when distracted."],"Inconsistent exam.",3);
+A("br_waves","bereavement","A","met","history",["Grief comes in waves at the chair, a song; I laugh with the grandchildren.","I miss him, but I did nothing wrong."],"Waves of grief, preserved esteem.",3);
+A("br_func","bereavement","B","met","functioning",["I keep my routines and work; the rituals help.","Weekly graveside visits; function returning."],"Function preserved, cultural rituals.",2);
+A("br_join","bereavement","risk","met","risk",["Fleeting 'I wish I could join him' — no intent, no plan.","A passing thought, never a plan."],"Transient thought, no intent.",3);
+A("aud_ctrl","alcoholuse","A","met","substance",["Eight to ten drinks daily; I've tried to cut and can't.","Tolerance, morning shakes, I drink despite the harm."],"AUD criteria ≥6.",3);
+A("u_dep","unspecdep","A","met","history",["Everything is grey and I miss work.","Low, distressed, impaired."],"Depressive symptoms + impairment.",2);
+A("u_unk","unspecdep","B","met","timeline",["I can't date it; no one can confirm; records pending.","Months? A year? I can't say."],"Criteria unascertainable.",2);
+/* templates */
+const T=(id,code,label,fam,crit,diff,excl,disc,cul,reviewer)=>({id,code,label,fam,dsm_version:DSM_VER,criteria:crit,common_differentials:diff,exclusions:excl,discriminator:disc,cultural_notes:cul,min_evidence:1,reviewer_id:reviewer,last_reviewed:REVIEW_DATE,stale:false,must_not_miss:false});
+DATA.templates=[
+T("mdd","F33.x","Major depressive disorder","dep",[C("A1","sym","Depressed mood most of the day"),C("A2","sym","Markedly diminished interest/pleasure"),C("A3","sym","Sleep disturbance"),C("A4","sym","Appetite/weight change"),C("A5","sym","Fatigue/energy loss"),C("A6","sym","Worthlessness/guilt"),C("A7","sym","Concentration impairment"),C("A8","sym","Psychomotor change"),C("A9","sym","Suicidal ideation"),C("A0","count","≥5 of 9 symptoms (A1–A9)"),C("dur","dur","Episode ≥2 weeks"),C("imp","imp","Distress/impairment"),C("exc_sub","exc","Not substance-attributable"),C("exc_med","exc","Not medical-attributable"),C("exc_mania","exc","No manic/hypomanic episode")],["bipolar2","subdep","adjustment","bereavement"],["exc_sub","exc_med","exc_mania"],"m_dur","Guilt framed as family failure can be a cultural idiom; the pervasive course still meets MDD.","r-reyes"),
+T("bipolar2","F31.81","Bipolar II disorder","bip",[C("A1","sym","Hypomanic episode ≥4 days, observable, no marked impairment"),C("A2","sym","At least one major depressive episode"),C("dur","dur","Hypomania ≥4 days"),C("imp","imp","Distress/impairment from depression"),C("exc_sub","exc","Not substance-attributable"),C("exc_med","exc","Not medical-attributable")],["mdd","subdep","adjustment"],["exc_sub","exc_med"],"b2_hypo","Collateral is essential; 'highs' may be framed as productivity.","r-reyes"),
+T("bipolar1","F31.x","Bipolar I disorder","bip",[C("A1","sym","Elevated/irritable mood + energy"),C("A2","sym","Grandiosity"),C("A3","sym","Decreased need for sleep"),C("A4","sym","Pressured speech"),C("A5","sym","Risky behavior"),C("psy","sym","Psychotic features (specifier)"),C("dur","dur","≥1 week or hospitalized"),C("imp","imp","Marked impairment"),C("exc_sub","exc","Not substance-attributable"),C("exc_med","exc","Not medical-attributable")],["schizophrenia","subdep","delirium"],["exc_sub","exc_med"],"b_dur","Clergy-first pathways delay care; context, not a shortcut.","r-okafor"),
+T("gad","F41.1","Generalized anxiety disorder","anx",[C("A1","sym","Excessive multi-domain worry"),C("A2","sym","Difficult to control worry"),C("B1","sym","Restlessness"),C("B2","sym","Fatigue"),C("B3","sym","Concentration"),C("B4","sym","Irritability"),C("B5","sym","Muscle tension"),C("B6","sym","Sleep disturbance"),C("dur","dur","≥6 months, more days than not"),C("imp","imp","Distress/impairment"),C("exc_sub","exc","Not substance-attributable"),C("exc_med","exc","Not medical-attributable")],["ocd","panic","anxmed"],["exc_sub","exc_med"],"g_dur","Somatic worry idioms are normative; quantify control and duration.","r-chen"),
+T("panic","F41.0","Panic disorder","anx",[C("A1","sym","Recurrent unexpected panic, peaks in minutes"),C("A2","sym","≥1 month worry/avoidance"),C("exc_med","exc","Not medical-attributable"),C("exc_sub","exc","Not substance-attributable"),C("imp","imp","Distress/impairment")],["anxmed","gad","alcoholwd"],["exc_med","exc_sub"],"p_med","'Heart exploding' is a somatic idiom; the unexpected surge defines panic.","r-chen"),
+T("ocd","F42.x","Obsessive-compulsive disorder","ocd",[C("A1","sym","Ego-dystonic obsessions"),C("A2","sym","Compulsions"),C("B","imp","Time-consuming >1 h/day or impairment"),C("S","sym","Insight preserved"),C("exc_sub","exc","Not substance-attributable"),C("exc_med","exc","Not medical-attributable")],["gad","schizophrenia"],["exc_sub","exc_med"],"o_insight","Harm obsessions are not intent; risk distinction is crucial.","r-chen"),
+T("ptsd","F43.10","Posttraumatic stress disorder","tra",[C("A","sym","Trauma exposure"),C("B","sym","Intrusion"),C("C","sym","Avoidance"),C("D","sym","Negative cognitions/mood"),C("E","sym","Arousal"),C("F","dur","Duration >1 month"),C("imp","imp","Distress/impairment"),C("exc_sub","exc","Not substance-attributable")],["acutestress","adjustment","mdd"],["exc_sub"],"t_dur_long","Community mourning shapes expression; the syndrome still meets PTSD.","r-okafor"),
+T("acutestress","F43.0","Acute stress disorder","tra",[C("A","sym","Trauma exposure"),C("B","sym","Intrusion"),C("C","sym","Avoidance"),C("D","sym","Negative mood"),C("E","sym","Arousal"),C("F","dur","3 days–1 month"),C("imp","imp","Distress/impairment"),C("exc_sub","exc","Not substance-attributable")],["ptsd","adjustment"],["exc_sub"],"t_dur_short","Same surface as PTSD; duration is the discriminator.","r-okafor"),
+T("adjustment","F43.2x","Adjustment disorder","tra",[C("A","sym","Symptoms within 3 months of stressor"),C("B","imp","Out-of-proportion distress/impairment"),C("C","sym","Does not meet full other disorder"),C("exc_sub","exc","Not substance-attributable")],["mdd","ptsd","bereavement"],["exc_sub"],"a_notfull","Distinguish normative stress responses from disorder.","r-chen"),
+T("schizophrenia","F20.9","Schizophrenia","psy",[C("A1","sym","Hallucinations"),C("A2","sym","Delusions"),C("A3","sym","Negative symptoms"),C("B","imp","Functional decline"),C("C","dur","Continuous signs ≥6 months"),C("D","dur","Mood brief relative to psychosis"),C("exc_sub","exc","Not substance-attributable"),C("exc_med","exc","Not medical-attributable")],["bipolar1","delirium"],["exc_sub","exc_med"],"s_moodbrief","Faith-healer pathways are context; the temporal ratio decides.","r-reyes"),
+T("delirium","F05","Delirium","ncd",[C("A1","sym","Attention/awareness disturbance"),C("A2","dur","Acute onset, fluctuating"),C("B","sym","Cognitive disturbance"),C("D","exc","Medical/substance cause present"),C("imp","imp","Acute inability to participate")],["majorncd","schizophrenia","mdd"],[],"d_fluc","Family attribution to dementia is a momentum trap; collateral establishes baseline.","r-okafor"),
+T("majorncd","F02.x","Major neurocognitive disorder","ncd",[C("A","sym","Significant cognitive decline"),C("B","imp","Interferes with independence"),C("C","dur","Not exclusively delirium; gradual"),C("exc_med","exc","Not another cause")],["delirium","mdd"],["exc_med"],"n_nodel","Baseline independence per collateral distinguishes from delirium.","r-okafor"),
+T("alcoholwd","F10.239","Alcohol withdrawal","sub",[C("A","sym","Cessation of heavy use"),C("B1","sym","Autonomic hyperactivity/tremor"),C("B2","dur","Hours–days timing"),C("risk","sym","Seizure risk window"),C("imp","imp","Distress/impairment"),C("exc_med","exc","Not another medical condition")],["panic","anxmed","delirium"],["exc_med"],"w_time","Minimization until collateral; ask quantitatively.","r-okafor"),
+T("subdep","F19.94","Substance/medication-induced depressive disorder","sub",[C("A1","sym","Depressed mood/anhedonia"),C("B","exc","Temporal relation to medication"),C("C","sym","No independent history"),C("imp","imp","Distress/impairment")],["mdd","bipolar1","adjustment"],[],"i_ster","Attribution to 'stress' is a herring; the timeline is the evidence.","r-reyes"),
+T("anxmed","F06.4","Anxiety disorder due to another medical condition","anx",[C("A","sym","Anxiety predominates"),C("B","exc","Direct medical consequence"),C("imp","imp","Distress/impairment"),C("exc_sub","exc","Not substance-attributable")],["panic","gad"],["exc_sub"],"x_thy","Somatic presentation is common; labs settle etiology.","r-okafor"),
+T("autism","F84.0","Autism spectrum disorder","ndd",[C("A","sym","Social-communication deficits"),C("B","sym","Restricted/repetitive + sensory"),C("C","dur","Early developmental onset"),C("imp","imp","Impairment"),C("exc_med","exc","Not better explained medically")],["socialanx","gad","ocd"],["exc_med"],"u_early","Masking and cultural expectations hide ASD; developmental history is decisive.","r-chen"),
+T("socialanx","F40.10","Social anxiety disorder","anx",[C("A","sym","Scrutiny fear"),C("B","imp","Avoidance/impairment"),C("C","dur","≥6 months"),C("D","sym","No early ASD history"),C("exc_sub","exc","Not substance-attributable")],["autism","gad"],["exc_sub"],"sa_early","Adolescent onset with intact early reciprocity distinguishes from ASD.","r-chen"),
+T("malingering","Z76.5","Malingering (feigning for external gain)","som",[C("A","sym","External incentive"),C("B","sym","Inconsistent exam"),C("exc_sub","exc","Not substance-attributable")],["somatic","factitious","majorncd"],["exc_sub"],"mal_gain","Do not equate cultural somatic idioms with feigning; incentive + inconsistency documented.","r-reyes"),
+T("bereavement","Z63.4","Uncomplicated bereavement (no mental disorder)","oth",[C("A","sym","Waves of grief, preserved esteem"),C("B","imp","Function preserved; rituals normative"),C("risk","sym","Transient 'join' thought, no intent")],["mdd","adjustment","ptsd"],[],"br_waves","Mourning practices are culturally shaped; do not pathologize. Still screen risk.","r-chen"),
+T("alcoholuse","F10.20","Alcohol use disorder","sub",[C("A","sym","Problematic pattern ≥12 months, ≥6 criteria"),C("imp","imp","Role failure/risky use"),C("exc_med","exc","Not another medical condition")],["subdep","mdd"],["exc_med"],"aud_ctrl","Family patterns are context; quantify use.","r-okafor"),
+T("unspecdep","F32.9","Unspecified depressive disorder (provisional)","dep",[C("A","sym","Depressive symptoms + impairment"),C("B","dur","Criteria unascertainable; collateral unavailable")],["mdd","adjustment","subdep"],[],"u_unk","'Heavy heart' idiom + missing context: tolerate uncertainty, seek collateral.","r-chen")
+];
+DATA.pairs=[["mdd","bipolar2","exc_mania","mania_no","mania_yes"],["ptsd","acutestress","F","t_dur_long","t_dur_short"],["ocd","gad","A1","o_obs","g_worry"],["autism","socialanx","C","u_early","sa_early"],["schizophrenia","bipolar1","D","s_moodbrief","b_psy"],["delirium","majorncd","A2","d_fluc","n_decl"],["subdep","mdd","B","i_ster","m_dur"],["anxmed","panic","B","x_thy","p_med"],["bereavement","mdd","A","br_waves","m_mood"],["alcoholwd","panic","B2","w_time","p_attack"],["mdd","alcoholuse","exc_sub","sub_neg","sub_heavy"],["unspecdep","mdd","B","u_unk","m_dur"]];
+DATA.comorb=[["mdd","alcoholuse"],["ptsd","alcoholuse"],["gad","mdd"],["panic","alcoholuse"],["schizophrenia","alcoholuse"]];
+DATA.mustNotMiss=[["risk","m_si","Suicidality must be asked directly; never volunteered."],["risk","w_seiz","Withdrawal seizure risk window."],["mse","d_acute","Delirium is a medical emergency."],["risk","br_join","Transient 'join' thoughts warrant follow-up."]];
+DATA.changelog=[["2.0.0",REVIEW_DATE,"Combinatorial generator; declarative constraints; 11-tag interview; Elo scaffolding; gold-object scoring; studio + review queue; instructor analytics."],["1.0.0","2026-12-29","Hand-authored 15-case prototype (retired)."],["0.9","2026-12-28","Alpha general-medical prototype (retired)."]];
+/* merge authoring overrides */
+const ov=LS.get("vektor.overrides",{});
+if(ov.templates)ov.templates.forEach(o=>{const t=DATA.templates.find(x=>x.id===o.id);if(t)Object.assign(t,o)});
+if(ov.atoms)Object.values(ov.atoms).forEach(a=>{ATOMS[a.id]=a});
+const TPL=Object.fromEntries(DATA.templates.map(t=>[t.id,t]));
+const serveable=()=>DATA.templates.filter(t=>!t.stale);
+/* ================= ENGINE ================= */
+const RULES=[
+ {id:"schema",sev:"hard",msg:"Case schema complete",test:c=>!!(c.id&&c.seed&&c.primary&&c.profile&&c.gold&&c.atoms.length)},
+ {id:"satisfiable",sev:"hard",msg:"Required criteria satisfiable (solver)",test:c=>solve(c)},
+ {id:"hierarchy",sev:"hard",msg:"Exclusion/hierarchy rules",test:c=>!c.conflicts.length},
+ {id:"duration",sev:"hard",msg:"Duration/onset arithmetic",test:c=>c.timeline.durationWeeks>0&&c.timeline.onset<=Date.now()},
+ {id:"cue",sev:"hard",msg:"Cue-leakage linter",test:c=>!cueLeak(c)},
+ {id:"plausible",sev:"soft",msg:"Plausibility heuristics",test:c=>c.atoms.length>=6},
+ {id:"distinguish",sev:"hard",msg:"Each distractor has one discriminator",test:c=>c.distractors.every(d=>d.disc)},
+ {id:"stereotype",sev:"soft",msg:"Demographic correlation audit",test:c=>!stereotypeFlag(c)},
+ {id:"redflag",sev:"hard",msg:"Red-flag coverage",test:c=>c.gold.requiredTags.includes("risk")},
+ {id:"dedup",sev:"soft",msg:"Signature diversity",test:c=>!S.sessionSignatures.has(c.signature)}
+];
+const CUE=["anhedonia","depression","depressed","mania","manic","bipolar","psychosis","psychotic","schizophrenia","ptsd","ocd","delirium","dementia","autism","anxiety disorder","panic disorder","withdrawal","malingering","criterion"];
+function cueLeak(c){const txt=c.vignette.toLowerCase();return CUE.some(w=>txt.includes(w))}
+function stereotypeFlag(c){const key=c.primary+"|"+c.profile.culture[0];const n=(prog.demoCorr[key]||0);return n>6}
+function solve(c){/* backtracker: assign one atom per required criterion, no contradictions */
+ const req=c.template.criteria.filter(x=>x.req&&x.kind!=="count");const used=new Set();const contra=new Set();
+ function bt(i){if(i>=req.length)return true;const cr=req[i];const truth=c.gold.criteria[cr.id];
+  const opts=c.atoms.filter(a=>a.crit===cr.id&&a.val===truth&&!contra.has(a.id));
+  for(const a of opts){used.add(a.id);(a.contra||[]).forEach(x=>contra.add(x));if(bt(i+1))return true;used.delete(a.id);(a.contra||[]).forEach(x=>contra.delete(x))}
+  return false}
+ return bt(0)}
+function atomsFor(dx,crit,val){return Object.values(ATOMS).filter(a=>(a.dx===dx||a.dx==="*")&&a.crit===crit&&a.val===val)}
+function computeDifficulty(c){let d=20;d+=c.distractors.length*6;d+=c.herrings.length*4;d+=c.comorbidity?14:0;d+=c.uncertain?12:0;d+=c.phraseDepth*5;d+=Math.max(0,4-c.discriminatorCount)*6;d+=c.requiredTags.length*1.5;return clamp(Math.round(d),5,95)}
+function signature(c){return hash([c.primary,c.comorbidity||"",JSON.stringify(c.gold.criteria),c.discriminatorAtom,c.herrings.map(h=>h.id).join(","),Math.floor(c.difficulty/20)].join("|")).toString(16)}
+function generateCase(opts){
+ const seed=opts.seed!=null?opts.seed:hash(GEN_VER+Date.now()+Math.random());
+ let attempt=0,base=seed;
+ while(attempt<8){
+  const rng=mulberry32(base+attempt*7919);
+  const c=buildCase(rng,base+attempt*7919,opts);
+  const results=RULES.map(r=>({...r,pass:!!r.test(c)}));
+  c.pipeline=results;
+  const hardFail=results.some(r=>r.sev==="hard"&&!r.pass);
+  if(!hardFail){c.softFails=results.filter(r=>r.sev==="soft"&&!r.pass).map(r=>r.id);return c}
+  attempt++;
+ }
+ const c=buildCase(mulberry32(base),base,opts);c.pipeline=RULES.map(r=>({...r,pass:!!r.test(c)}));c.softFails=c.pipeline.filter(r=>r.sev==="soft"&&!r.pass).map(r=>r.id);return c;
+}
+function buildCase(rng,seed,opts){
+ /* layered order: dx set -> truth -> timeline -> comorb -> herrings -> profile -> phrasing -> gating -> difficulty */
+ const pool=serveable();
+ let primary=opts.dx&&TPL[opts.dx]&&!TPL[opts.dx].stale?opts.dx:null;
+ if(opts.mode==="adversarial"&&opts.pair){primary=opts.pair[0]}
+ if(!primary){const fams=Object.keys(prog.ability);const weights=pool.map(t=>{const ab=prog.ability["fam:"+t.fam]||1000;const target=opts.targetDifficulty||ab;return 1/(1+Math.abs(computeTemplateBase(t)-target)/300)});primary=weightedPick(rng,pool,weights).id}
+ const template=TPL[primary];
+ let comorbidity=null;
+ if(opts.comorbidity){const cand=DATA.comorb.filter(p=>p[0]===primary);if(cand.length)comorbidity=pick(rng,cand)[1]}
+ const uncertain=!!opts.uncertain&&["unspecdep","mdd","gad"].includes(primary);
+ /* criteria truth */
+ const gold={criteria:{},evidence:{},requiredTags:["risk"],redFlags:[],diffRank:[primary],discriminatorAtom:null,durationWeeks:0};
+ const atoms=[];
+ const addAtom=(a,tagOverride)=>{const lay=pick(rng,a.lay);const depth=opts.phraseDepth!=null?opts.phraseDepth:Math.floor(rng()*3);const w=DATA.wrappers[Math.min(depth,DATA.wrappers.length-1)];const text=w[1](lay);atoms.push({...a,text,layBase:lay,wrapper:w[0],tag:tagOverride||a.tag})};
+ template.criteria.forEach(cr=>{
+  let truth="met";
+  if(cr.kind==="count"){truth="met"}
+  if(cr.kind==="sym"&&template.id==="mdd"){const k=opts.symptomCount|| (5+Math.floor(rng()*4));truth=cr.id==="A1"||cr.id==="A2"?"met":(rng()< (k-2)/7?"met":"not")}
+  if(cr.kind==="sym"&&template.id!=="mdd"){truth=rng()<.9?"met":"not"}
+  if(uncertain&&(cr.kind==="dur"))truth="insuf";
+  if(opts.mode==="adversarial"&&opts.pair&&opts.pair[2]===cr.id){truth="met"}
+  if(cr.kind==="exc"&&template.exclusions.includes(cr.id)&&!comorbidity&&primary!=="alcoholwd"&&primary!=="subdep"&&primary!=="anxmed"&&primary!=="delirium"){truth="met"}
+  if(primary==="delirium"&&cr.id==="D")truth="met";
+  if(primary==="subdep"&&cr.id==="B")truth="met";
+  if(primary==="anxmed"&&cr.id==="B")truth="met";
+  let optsA=atomsFor(primary,cr.id,truth);
+  if(!optsA.length)optsA=atomsFor("*",cr.id,truth);
+  if(!optsA.length&&cr.kind==="sym"){optsA=atomsFor(primary,cr.id,"met")}
+  if(optsA.length){const a=pick(rng,optsA);addAtom(a);gold.criteria[cr.id]=truth;gold.evidence[cr.id]=a.id}
+  else{gold.criteria[cr.id]=truth}
+ });
+ /* count gold */
+ if(template.id==="mdd"){const n=template.criteria.filter(cr=>cr.kind==="sym"&&gold.criteria[cr.id]==="met").length;gold.criteria.A0=n>=5?"met":"not";gold.symptomCount=n}
+ /* adversarial discriminator flip */
+ let discAtom=null;
+ if(opts.mode==="adversarial"&&opts.pair){const p=opts.pair;const a=ATOMS[p[3]];if(a){addAtom(a);discAtom=a.id;gold.criteria[p[2]]="met";gold.evidence[p[2]]=a.id}}
+ else{const da=ATOMS[template.discriminator];if(da){if(!atoms.some(x=>x.id===da.id))addAtom(da);discAtom=da.id}}
+ gold.discriminatorAtom=discAtom;
+ /* timeline */
+ const course=opts.course||pick(rng,DATA.coursePatterns);
+ let weeks=opts.durationWeeks||({mdd:6,bipolar2:8,bipolar1:1,gad:32,panic:6,ocd:20,ptsd:7,acutestress:2,adjustment:6,schizophrenia:60,delirium:.3,majorncd:104,alcoholwd:.2,subdep:2,anxmed:10,autism:1000,socialanx:200,malingering:4,bereavement:12,alcoholuse:156,unspecdep:0}[primary]||8);
+ if(opts.mode==="adversarial"&&opts.pair){weeks=opts.pair[0]==="ptsd"?7:opts.pair[0]==="acutestress"?2:weeks}
+ const onset=Date.now()-weeks*7*dayMs;
+ const timeline={course,durationWeeks:weeks,onset,events:[{t:onset,label:"onset",type:"onset"}]};
+ if(course==="recurrent"||course==="episodic with residual")timeline.events.push({t:onset-90*dayMs,label:"prior episode",type:"episode"});
+ if(course==="seasonal")timeline.events.push({t:onset-365*dayMs,label:"last winter",type:"episode"});
+ if(course==="postpartum onset")timeline.events.push({t:onset-20*dayMs,label:"delivery",type:"stressor"});
+ if(course==="bereavement-adjacent onset")timeline.events.push({t:onset-14*dayMs,label:"loss",type:"stressor"});
+ timeline.events.push({t:onset+7*dayMs,label:"stressor",type:"stressor"});
+ if(rng()<.5)timeline.events.push({t:onset+14*dayMs,label:"treatment trial",type:"treatment"});
+ timeline.events.push({t:Date.now(),label:"presentation",type:"present"});
+ /* comorbidity atoms */
+ if(comorbidity){const ct=TPL[comorbidity];ct.criteria.slice(0,2).forEach(cr=>{const a=atomsFor(comorbidity,cr.id,"met")[0];if(a)addAtom(a)});gold.diffRank.push(comorbidity)}
+ /* herrings */
+ const herrings=[];const nH=2+Math.floor(rng()*3);
+ for(let i=0;i<nH;i++){const txt=pick(rng,DATA.neutral);herrings.push({id:"h"+i,text:txt,type:"neutral"})}
+ let resolvable=null;
+ if(rng()<.6&&primary!=="alcoholwd"&&primary!=="alcoholuse"){resolvable={id:"sub_heavy",text:ATOMS.sub_heavy.lay[0],resolveText:ATOMS.sub_quant.lay[0],type:"resolvable"};herrings.push(resolvable)}
+ /* profile */
+ const profile={name:pick(rng,DATA.names),age:18+Math.floor(rng()*55),occupation:pick(rng,DATA.occupations),household:pick(rng,DATA.households),culture:pick(rng,DATA.cultures),setting:pick(rng,DATA.settings),language:pick(rng,DATA.languages),literacy:pick(rng,DATA.literacy),temperament:pick(rng,DATA.temperament)};
+ /* distractors: exactly one discriminator each */
+ const distractors=[];const cand=template.common_differentials.filter(d=>TPL[d]&&!TPL[d].stale&&d!==primary);
+ shuffle(cand,rng).slice(0,3).forEach(d=>{const pair=DATA.pairs.find(p=>(p[0]===primary&&p[1]===d)||(p[1]===primary&&p[0]===d));const disc=pair?ATOMS[pair[0]===primary?pair[3]:pair[4]]:ATOMS[TPL[d].discriminator];distractors.push({dx:d,disc:disc?disc.id:null,feature:disc?disc.clin:"Shared surface features; no single discriminator."})});
+ gold.diffRank=[primary,...distractors.map(d=>d.dx)];
+ /* red flags */
+ DATA.mustNotMiss.forEach(m=>{const a=ATOMS[m[1]];if(a&&(a.dx===primary||atoms.some(x=>x.id===a.id))){gold.redFlags.push({atom:a.id,note:m[2]});if(!gold.requiredTags.includes(m[0]))gold.requiredTags.push(m[0])}});
+ template.criteria.forEach(cr=>{const a=atoms.find(x=>x.crit===cr.id);if(a&&!gold.requiredTags.includes(a.tag))gold.requiredTags.push(a.tag)});
+ /* vignette grammar */
+ const symAtoms=atoms.filter(a=>a.val==="met"&&a.crit&&a.crit.startsWith("A")||a.crit==="B"||a.crit==="C");
+ const onsetClause=weeks<1?"It started a few days ago":weeks<5?"It began about "+Math.round(weeks)+" weeks ago":weeks<50?"It's been about "+Math.round(weeks/4.3)+" months":"It's been going on for years";
+ const symClauses=symAtoms.slice(0,3).map(a=>a.text);
+ const impClause=atoms.find(a=>a.crit==="imp")?.text||"It's affecting my days.";
+ const ctxClause=profile.household+", "+profile.culture[0];
+ const riskClause=atoms.find(a=>a.tag==="risk")?.text||"";
+ const vignette=[onsetClause+".",...symClauses,impClause,"I'm "+profile.occupation+", "+ctxClause+"."].join(" ");
+ const c={id:"VK-"+hash(seed+primary).toString(16).slice(0,6).toUpperCase(),seed,generator_version:GEN_VER,ruleset_version:RULESET_VER,dsm_version:DSM_VER,template_versions:Object.fromEntries(DATA.templates.map(t=>[t.id,t.last_reviewed])),mode:opts.mode||"sampled",primary,comorbidity,uncertain,course,template,profile,atoms,herrings,resolvable,timeline,distractors,vignette,riskClause,phraseDepth:opts.phraseDepth!=null?opts.phraseDepth:Math.floor(rng()*3),discriminatorAtom:discAtom,discriminatorCount:discAtom?1:0,requiredTags:gold.requiredTags,gold,conflicts:[],difficulty:0,signature:"",asked:{},reasked:{},transcript:[]};
+ c.difficulty=computeDifficulty(c);c.signature=signature(c);
+ /* conflicts: contradictory atoms present */
+ const ids=new Set(atoms.map(a=>a.id));atoms.forEach(a=>(a.contra||[]).forEach(x=>{if(ids.has(x))c.conflicts.push(a.id+"×"+x)}));
+ return c;
+}
+function computeTemplateBase(t){return {dep:40,bip:55,anx:45,ocd:50,tra:55,psy:65,ncd:60,sub:55,ndd:60,som:60,oth:45}[t.fam]||50}
+function weightedPick(rng,arr,w){const tot=w.reduce((a,b)=>a+b,0);let r=rng()*tot;for(let i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i]}return arr[arr.length-1]}
+/* ================= progress / ability ================= */
+const defaultProg=()=>({ability:{},mastery:{},errors:{},calib:[],review:[],history:[],cases:0,best:0,unlock:{comorb:false,uncertain:false,mustmiss:false},demoCorr:{},coverage:{},badges:[],streak:0,lastDay:null,transfer:{near:[],far:[]},sessionSignatures:[]});
+let prog=LS.get("vektor.prog2",defaultProg());
+if(!prog.ability)prog=defaultProg();
+function saveProg(){LS.set("vektor.prog2",prog)}
+const S={mode:LS.get("vektor.mode","sampled"),cases:[],idx:0,stage:1,cur:null,seed:0,results:[],sessionSignatures:new Set(),targeted:{dx:"mdd",symptomCount:6,durationWeeks:6,severity:"moderate",comorbidity:false,uncertain:false},classroom:false,debateLeft:0,debateInt:null,reviewQueue:[],reviewIdx:0,studioTpl:"mdd",wiping:false,conf:50,crit:{},attach:{},diff:[],ladder:["","","","","",""],args:["",""],alts:["",""],selfA:"",selfB:"",discPick:"",durGuess:"",spec:"",sev:"",course:"",transcript:[],flags:new Set(),t0:0,log:[],initialLead:null,evFilter:"all"};
+const STAGES=["REVEAL","ASK","DIFFERENTIAL","CRITERIA","COMMIT","DEBRIEF"];
+const famName=f=>({dep:"Depressive",bip:"Bipolar",anx:"Anxiety",ocd:"OCD",tra:"Trauma",psy:"Psychotic",ncd:"Neurocognitive",sub:"Substance",ndd:"Neurodevelopmental",som:"Somatic/Feigning",oth:"Other"}[f]||f);
+function scaffoldLevel(){const ab=prog.ability["fam:"+ (S.cur?S.cur.template.fam:"dep")]||1000;return ab>=1250?2:ab>=1100?1:0}
+function dueItems(){const now=Date.now();return prog.review.filter(r=>r.due<=now)}
+/* ================= screens ================= */
+function go(n){["title","play","debrief","summary","learn","instruct","studio","review"].forEach(s=>{$("screen-"+s).hidden=s!==n});document.body.dataset.screen=n==="play"?"play":n;window.scrollTo(0,0);$("confetti").replaceChildren()}
+function wipe(cb){if(REDUCED||!motionOn||S.wiping){cb();return}S.wiping=true;const bars=document.querySelectorAll(".wipe-bar");bars.forEach((b,i)=>b.animate([{transform:"translateX(-101%)"},{transform:"translateX(0)"}],{duration:250,delay:i*70,fill:"forwards",easing:"cubic-bezier(.7,0,.2,1)"}));setTimeout(()=>{cb();bars.forEach((b,i)=>b.animate([{transform:"translateX(0)"},{transform:"translateX(101%)"}],{duration:250,delay:i*70,fill:"forwards",easing:"cubic-bezier(.7,0,.2,1)"}))},430);setTimeout(()=>S.wiping=false,900)}
+function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2400)}
+function log(m){S.log.push({t:(performance.now()-S.t0)/1000,msg:m})}
+/* ================= session ================= */
+function startRotation(){S.cases=[];S.idx=0;S.results=[];S.sessionSignatures=new Set();S.seed=hash("rot"+Date.now());let lastFam=null;
+ for(let i=0;i<5;i++){let opts={mode:S.mode,seed:hash(S.seed+"-"+i)};
+  if(S.mode==="targeted"){opts={...opts,dx:S.targeted.dx,symptomCount:+S.targeted.symptomCount,durationWeeks:+S.targeted.durationWeeks,comorbidity:S.targeted.comorbidity&&prog.unlock.comorb,uncertain:S.targeted.uncertain&&prog.unlock.uncertain,phraseDepth:2}}
+  if(S.mode==="adversarial"){const pairs=DATA.pairs.filter(p=>TPL[p[0]]&&!TPL[p[0]].stale);opts.pair=pairs[i%pairs.length];opts.mode="adversarial"}
+  let c=generateCase(opts);let tries=0;
+  while((S.sessionSignatures.has(c.signature)||(lastFam&&c.template.fam===lastFam&&tries<4))&&tries<6){opts.seed=hash(opts.seed+"r"+tries);c=generateCase(opts);tries++}
+  S.sessionSignatures.add(c.signature);lastFam=c.template.fam;S.cases.push(c)}
+ go("play");startCase()}
+function startCase(replay){S.cur=replay||S.cases[S.idx];S.stage=1;S.transcript=[];S.flags=new Set();S.crit={};S.attach={};S.diff=[];S.ladder=["","","","","",""];S.args=["",""];S.alts=["",""];S.selfA="";S.selfB="";S.discPick="";S.durGuess="";S.spec="";S.sev="";S.course="";S.conf=50;S.log=[];S.t0=performance.now();S.initialLead=null;S.cur.asked={};S.cur.reasked={};
+ prog.demoCorr[S.cur.primary+"|"+S.cur.profile.culture[0]]=(prog.demoCorr[S.cur.primary+"|"+S.cur.profile.culture[0]]||0)+1;
+ prog.coverage[S.cur.primary]=(prog.coverage[S.cur.primary]||0)+1;
+ log("case opened");renderPlay();
+ if(S.classroom){startDebate()}}
+function startDebate(){S.debateLeft=60;clearInterval(S.debateInt);S.debateInt=setInterval(()=>{S.debateLeft--;const el=$("debateTimer");if(el)el.textContent=fmtTime(S.debateLeft);if(S.debateLeft<=0){clearInterval(S.debateInt);toast("Debate closed — commit unlocked.");renderStage()}},1000)}
+/* ================= render play ================= */
+function renderStepper(){$("stepper").innerHTML=STAGES.map((s,i)=>{const cls=i<S.stage?"done":i===S.stage?"active":"";const k=["circle","tri","square"][i%3];return `<span class="step ${cls}">${shapeSVG(k,i<S.stage?"var(--yellow)":i===S.stage?"var(--coal)":"var(--paper)",13)}${i+1} ${s}</span>`}).join("")}
+function renderChart(){const c=S.cur,p=c.profile;const av=["av-blue","av-red","av-yellow"][S.idx%3];const fill=S.idx%3===2?"#101010":"#fff";
+ $("chart").innerHTML=`<div class="sheet-band"><div><p class="micro">Patientenakte · ${c.id} · ${c.mode}</p><p class="sb-case">${esc(p.name)}</p></div><div class="sb-right"><span class="diff-band">DIFF ${c.difficulty}</span><div class="sb-num">${String(S.idx+1).padStart(2,"0")}</div></div></div>
+ <div class="sheet-body"><div class="demo-row"><div class="avatar ${av}"><svg viewBox="0 0 44 44"><circle cx="22" cy="15" r="9" fill="${fill}"/><rect x="7" y="27" width="30" height="14" fill="${fill}"/></svg></div><div><div class="demo-name">${esc(p.name)}</div><div class="demo-meta">${p.age} y · ${esc(p.occupation)} · ${esc(p.setting)}<br>${esc(p.household)} · ${esc(p.language)} · ${esc(p.literacy)}</div></div></div>
+ <div class="chiprow"><span class="pchip">${esc(p.temperament)}</span><span class="pchip">${esc(p.culture[0])}</span><span class="pchip">course: ${esc(c.course)}</span><span class="pchip">scaffold L${scaffoldLevel()}</span>${c.comorbidity?`<span class="pchip" style="background:var(--yellow);color:var(--coal)">comorbidity overlay</span>`:""}${c.uncertain?`<span class="pchip" style="background:var(--yellow);color:var(--coal)">uncertainty overlay</span>`:""}</div>
+ <div class="sec"><div class="sec-head"><span class="glyph" style="background:var(--blue);border-radius:50%"></span><span class="micro">Presentation — lay grammar</span><span class="rule"></span></div><p class="hpi">${esc(c.vignette)}</p></div>
+ <div class="sec"><div class="sec-head"><span class="glyph" style="background:var(--yellow);clip-path:polygon(50% 0,100% 100%,0 100%)"></span><span class="micro">Interview transcript · ${S.transcript.length} turns</span><span class="rule"></span></div><div class="transcript" id="transcript"></div></div>
+ <div class="sec" style="margin-top:12px;font-family:var(--mono);font-size:9px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>SEED ${c.seed}</span><span>${c.generator_version} · ${c.ruleset_version}</span><span>reviewed ${c.template.last_reviewed}</span></div></div>`;
+ renderTranscript()}
+function renderTranscript(){const el=$("transcript");if(!el)return;el.innerHTML=S.transcript.length?S.transcript.map(t=>{const col=t.tag?DATA.tagColor[t.tag]:"var(--muted)";return `<div class="turn ${t.q?"q":""} ${S.flags.has(t.id)?"flagged":""}" style="--dc:${col}"><div class="who">${t.q?"CLINICIAN":"PATIENT"} · ${t.tag||"intake"} ${t.cite?`<span class="cite">${t.cite}</span>`:""}</div>${esc(t.text)}${!t.q&&t.atom?`<button class="flagbtn" data-action="flag" data-id="${t.id}" title="Mark red flag">▲</button>`:""}</div>`}).join(""):`<div class="ev-empty">Ask questions in your own words, or use the tag buttons. Red flags are never volunteered.</div>`}
+function renderStage(){const p=$("stagePanel");const c=S.cur;const sc=scaffoldLevel();
+ if(S.stage===1){const asked=Object.keys(c.asked).length;
+  p.innerHTML=`<p class="micro">Stufe 2 · interview engine · deterministic</p><h2>Ask the patient</h2>
+  <div class="askbox"><input id="askInput" placeholder="e.g. When did this start? Any thoughts of harming yourself?" autocomplete="off"><button class="btn btn-yellow btn-sm" data-action="ask-free">Ask</button></div>
+  <div id="dymBox"></div>
+  <div class="tag-grid">${DATA.questionTags.map(t=>{const n=c.asked[t[0]]||0;return `<button class="tag-btn ${n?"asked":""}" data-action="ask-tag" data-tag="${t[0]}"><span class="sw" style="background:${t[2]}"></span>${t[1]}<span class="re">${n?"×"+n:""}</span></button>`}).join("")}</div>
+  <p class="budget">Tags asked ${asked}/11 · re-ask resolves minimizations · collateral cross-checks · risk never volunteered.<br>Scaffold L${sc}: ${["full checklist + hints + closed list","criteria names + closed list","no checklist · open differential"][sc]}</p>
+  <button class="btn btn-yellow btn-block" data-action="stage-next" ${asked<2?"disabled":""}>Build differential ▸</button>`;}
+ else if(S.stage===2){p.innerHTML=`<p class="micro">Stufe 3 · broad differential</p><h2>3–5 candidates, ranked</h2>
+  ${sc<2?`<input class="ev-search" id="bankSearch" placeholder="search disorders…" style="width:100%;font-family:var(--mono);font-size:12px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);padding:8px 9px"><div class="bank" id="bankList"></div>`:`<div class="field"><label>Open differential — type a diagnosis</label><input type="text" id="openDiff" placeholder="e.g. major depressive disorder" style="width:100%;font-family:var(--mono);font-size:12px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);padding:8px 9px"><button class="btn btn-sm btn-block" data-action="add-open" style="margin-top:8px">Add candidate</button></div>`}
+  <div class="rank-list" id="rankList"></div>
+  <div class="ladder"><p class="micro" style="margin-bottom:7px">Six-step rule-out ladder</p>${["Malingering / factitious","Substance / medication","Medical condition","Primary disorder(s)","Adjustment / residual","No disorder / cultural formulation"].map((s,i)=>`<div class="ladder-row"><span class="ln">${i+1}</span><span>${s}</span><select data-action="ladder" data-i="${i}"><option value="">—</option><option value="out" ${S.ladder[i]==="out"?"selected":""}>ruled out</option><option value="present" ${S.ladder[i]==="present"?"selected":""}>present</option><option value="uncertain" ${S.ladder[i]==="uncertain"?"selected":""}>uncertain</option></select></div>`).join("")}</div>
+  <button class="btn btn-yellow btn-block" data-action="stage-next" style="margin-top:12px" ${S.diff.length<3?"disabled":""}>Map criteria ▸</button>`;renderBank();renderRank()}
+ else if(S.stage===3){const dx=S.diff[0];const t=TPL[dx];
+  p.innerHTML=`<p class="micro">Stufe 4 · criteria mapping · ${esc(t.label)}</p><h2>Met / Not / Insufficient</h2><p class="budget">Mark every row; “met” requires attached transcript evidence. ${sc===2?"Scaffold L2: criteria names only.":""}</p>
+  <div id="critList">${t.criteria.map(cr=>{const v=S.crit[cr.id]||"";const at=S.attach[cr.id]||[];return `<div class="crit-row"><div class="ck">${cr.id} · ${cr.kind}</div>${sc<2?`<div class="ct">${esc(cr.text)}</div>`:`<div class="ct" style="color:var(--muted)">[criterion ${cr.id}]</div>`}<div class="seg"><button data-action="crit" data-k="${cr.id}" data-v="met" class="${v==="met"?"on-met":""}">MET</button><button data-action="crit" data-k="${cr.id}" data-v="not" class="${v==="not"?"on-not":""}">NOT</button><button data-action="crit" data-k="${cr.id}" data-v="insuf" class="${v==="insuf"?"on-insuf":""}">INSUF</button></div>${v==="met"?`<div class="attach">${at.map(id=>`<span class="tag">${esc((S.transcript.find(x=>x.id===id)?.text||"").slice(0,24))}…</span>`).join("")}<button data-action="attach" data-k="${cr.id}">+ evidence</button></div>`:""}</div>`}).join("")}</div>
+  <div class="field" style="margin-top:10px"><label>Compute symptom duration (weeks) from the timeline you elicited</label><input type="number" id="durGuess" min="0" step="1" value="${S.durGuess}" placeholder="e.g. 6"></div>
+  <button class="btn btn-yellow btn-block" data-action="stage-next" ${criteriaReady()?"":"disabled"}>Commit ▸</button>`;}
+ else if(S.stage===4){const dx=S.diff[0];const t=TPL[dx];const evOpts=S.transcript.filter(x=>!x.q&&x.atom).map(x=>`<option value="${x.id}">${esc(x.text.slice(0,58))}…</option>`).join("");const altOpts=DATA.templates.filter(x=>x.id!==dx).map(x=>`<option value="${x.id}">${esc(x.label)}</option>`).join("");
+  const locked=S.classroom&&S.debateLeft>0;
+  p.innerHTML=`<p class="micro">Stufe 5 · commit before reveal</p><h2>${esc(t.label)}</h2>
+  ${S.classroom?`<div class="debate"><div class="micro">Classroom round · timed differential debate</div><div class="dt" id="debateTimer">${fmtTime(S.debateLeft)}</div><div style="font-size:10px">Argue for/against your lead. Commit ${locked?"locks until the debate closes":"unlocked"}.</div>${locked?`<button class="btn btn-yellow btn-sm" data-action="debate-skip" style="margin-top:8px">Facilitator skip</button>`:""}</div>`:""}
+  <div class="field"><label>Supporting argument 1 (evidence)</label><select data-action="arg" data-i="0"><option value="">choose…</option>${evOpts}</select></div>
+  <div class="field"><label>Supporting argument 2 (evidence)</label><select data-action="arg" data-i="1"><option value="">choose…</option>${evOpts}</select></div>
+  <div class="field"><label>Plausible alternative 1</label><select data-action="alt" data-i="0"><option value="">choose…</option>${altOpts}</select></div>
+  <div class="field"><label>Plausible alternative 2</label><select data-action="alt" data-i="1"><option value="">choose…</option>${altOpts}</select></div>
+  <div class="field"><label>What would change your mind? Name the discriminating evidence</label><select data-action="discPick"><option value="">choose the atom…</option>${evOpts}</select></div>
+  <div class="field"><label>Why is your lead more likely than alternative 1?</label><textarea data-action="selfA" placeholder="Self-explanation (keyword-scored)…">${esc(S.selfA)}</textarea></div>
+  <div class="field"><label>What evidence would rule out alternative 1?</label><textarea data-action="selfB" placeholder="Disconfirming evidence…">${esc(S.selfB)}</textarea></div>
+  <div class="field"><label>Specifier</label><select data-action="spec"><option value="">none</option>${["with anxious distress","with mixed features","with melancholic features","with psychotic features","with peripartum onset","with seasonal pattern","with good/fair insight","with catatonia"].map(s=>`<option ${S.spec===s?"selected":""}>${s}</option>`).join("")}</select></div>
+  <div class="field"><label>Severity</label><select data-action="sev"><option value="">—</option><option ${S.sev==="mild"?"selected":""}>mild</option><option ${S.sev==="moderate"?"selected":""}>moderate</option><option ${S.sev==="severe"?"selected":""}>severe</option></select></div>
+  <div class="field"><label>Course / status</label><select data-action="course"><option value="">—</option>${DATA.coursePatterns.map(s=>`<option ${S.course===s?"selected":""}>${s}</option>`).join("")}</select></div>
+  <div class="field"><label>Confidence before reveal</label><div class="conf-row"><input type="range" min="0" max="100" value="${S.conf}" data-action="conf"><span class="conf-val" id="confVal">${S.conf}%</span></div></div>
+  <button class="btn btn-red btn-block" data-action="commit" ${commitReady()&&!locked?"":"disabled"}>Stamp diagnosis ■</button>`;
+  const set=(sel,v)=>{const el=p.querySelector(sel);if(el)el.value=v};set('[data-action="arg"][data-i="0"]',S.args[0]);set('[data-action="arg"][data-i="1"]',S.args[1]);set('[data-action="alt"][data-i="0"]',S.alts[0]);set('[data-action="alt"][data-i="1"]',S.alts[1]);set('[data-action="discPick"]',S.discPick)}
+}
+function renderBank(){const q=($("bankSearch")?.value||"").toLowerCase();const el=$("bankList");if(!el)return;el.innerHTML=DATA.templates.filter(t=>!q||t.label.toLowerCase().includes(q)||famName(t.fam).toLowerCase().includes(q)).map(t=>`<div class="bank-row ${S.diff.includes(t.id)?"added":""}" data-action="add-diff" data-b="${t.id}">${shapeSVG(["circle","tri","square"][DATA.templates.indexOf(t)%3],"var(--paper)",13)}<span>${esc(t.label)}</span><span class="cat">${famName(t.fam)}</span></div>`).join("")}
+function renderRank(){const el=$("rankList");if(!el)return;el.innerHTML=S.diff.map((b,i)=>`<div class="rank-item ${i===0?"top":""}"><span class="n">${i+1}</span><span>${esc(TPL[b].label)}</span><span class="mv"><button data-action="mv" data-i="${i}" data-dir="-1">▲</button><button data-action="mv" data-i="${i}" data-dir="1">▼</button><button data-action="rm-diff" data-i="${i}">✕</button></span></div>`).join("")||`<div class="ev-empty">Add 3–5 candidates. Rank #1 is your lead.</div>`}
+function criteriaReady(){const t=TPL[S.diff[0]];return t.criteria.every(cr=>S.crit[cr.id])&&t.criteria.every(cr=>S.crit[cr.id]!=="met"||(S.attach[cr.id]||[]).length>0)&&S.durGuess!==""}
+function commitReady(){return S.args[0]&&S.args[1]&&S.args[0]!==S.args[1]&&S.alts[0]&&S.alts[1]&&S.alts[0]!==S.alts[1]&&S.discPick&&S.durGuess!==""}
+function renderPlay(){renderStepper();renderChart();renderStage();$("caseVal").textContent=(S.idx+1)+"/5";$("diffVal").textContent=S.cur.difficulty;$("scoreVal").textContent=Math.round(prog.ability["fam:"+S.cur.template.fam]||1000)}
+/* ================= interview ================= */
+const TAG_RULES=[["risk",/suicid|harm|hurt|kill|self.harm|attempt|plan|intent|safe|violence|seiz|fit/],["timeline",/when|start|begin|how long|duration|since|first|course|episode|before|last (spring|winter|year)/],["substance",/drink|alcohol|drug|substance|smoke|caffeine|steroid|prednisone|medication|pill|tox|intox|withdraw/],["medical",/thyroid|lab|blood|ecg|heart|medical|illness|infection|fever|sodium|weight|heat|tremor|pain/],["mse",/look|seem|observe|affect|mood|speech|thought|hallucin|voice|delusion|orient|attention|memory|insight|slow|pressured/],["family",/family|mother|father|sister|brother|uncle|parent|relative|history of/],["collateral",/wife|husband|partner|sister says|brother says|someone|confirm|informant|reach|phone|records/],["culture",/culture|belief|faith|religion|community|meaning|idiom|explain|understand|background/],["social",/work|job|live|home|household|relationship|support|money|claim|lawsuit|disability|stress/],["functioning",/function|manage|daily|work|shift|miss|self.care|hygiene|chore|impact|impair/],["history",/symptom|feel|sleep|appetite|energy|interest|enjoy|worry|panic|check|ritual|flashback|nightmare|avoid|guilt|concentrat/]];
+function recognize(q){const s=q.toLowerCase();const hits=TAG_RULES.filter(r=>r[1].test(s)).map(r=>r[0]);return hits}
+function askTag(tag,freeText){const c=S.cur;const n=c.asked[tag]||0;c.asked[tag]=n+1;
+ if(freeText)S.transcript.push({id:"q"+Date.now()+Math.random(),q:true,text:freeText,tag});
+ log("asked "+tag+(n?" (re-ask)":""));
+ let answers=c.atoms.filter(a=>a.tag===tag);
+ if(tag==="collateral"&&c.uncertain)answers=[ATOMS.col_unreach];
+ if(n===0){answers=answers.filter(a=>!(c.resolvable&&a.id==="sub_heavy"));if(c.resolvable&&tag==="substance")answers=[{...ATOMS.sub_heavy,text:c.resolvable.text,tag:"substance"}]}
+ else{if(c.resolvable&&tag==="substance")answers=[{...ATOMS.sub_quant,text:c.resolvable.resolveText,tag:"substance"}];if(tag==="collateral")answers=c.atoms.filter(a=>a.tag==="collateral"||a.tag==="history").slice(0,2)}
+ if(tag==="risk"){answers=c.atoms.filter(a=>a.tag==="risk");if(!answers.length)answers=[{id:"risk_none",text:"No thoughts of harming myself or anyone else. No plan, no attempts.",tag:"risk",atom:"risk_none",crit:null,val:"met"}]}
+ if(!answers.length)answers=[{id:"dk"+tag,text:"I don't know — you'd have to ask my sister, or check the records.",tag,crit:null,val:"insuf"}];
+ answers.slice(0,3).forEach(a=>{S.transcript.push({id:"t"+hash(a.id+tag+n+Math.random()).toString(16),q:false,text:a.text||pick(Math.random,a.lay||[a.text]),tag,atom:a.id,cite:a.id,crit:a.crit})});
+ SFX.knock();setTimeout(()=>SFX.paper(),80);renderPlay()}
+/* ================= scoring ================= */
+function scoreCase(){const c=S.cur,g=c.gold,lead=S.diff[0];const askedTags=Object.keys(c.asked);
+ const dxAcc=lead===c.primary?(c.comorbidity&&S.diff.includes(c.comorbidity)?1:.92):S.diff.includes(c.primary)?.45:0;
+ const keys=TPL[lead].criteria.map(x=>x.id);let cHit=0;keys.forEach(k=>{const goldV=g.criteria[k]||(TPL[lead].criteria.find(x=>x.id===k).kind==="exc"?"met":"not");if((S.crit[k]||"")===goldV)cHit++});const critAcc=keys.length?cHit/keys.length:0;
+ let linkOk=0,linkTot=0;keys.forEach(k=>{if(S.crit[k]==="met"){linkTot++;const at=S.attach[k]||[];if(at.some(id=>{const t=S.transcript.find(x=>x.id===id);return t&&t.crit===k}))linkOk++}});const evidence=linkTot?linkOk/linkTot:(critAcc>0?.6:0);
+ const breadth=S.diff.length>=3&&S.diff.length<=5?1:.5;const rankIdx=S.diff.indexOf(c.primary);const rankScore=rankIdx===0?1:rankIdx===1?.7:rankIdx>=0?.45:0;const diffScore=.4*breadth+.6*rankScore;
+ const discT=S.transcript.find(x=>x.id===S.discPick);const discNamed=discT&&discT.atom===c.discriminatorAtom?1:0;const discAsked=askedTags.includes(c.atoms.find(a=>a.id===c.discriminatorAtom)?.tag||"timeline")?.5:0;const discScore=.6*discNamed+.4*discAsked;
+ const workup=askedTags.length/11;const reask=c.resolvable&&c.asked.substance>=2?1:0;
+ const flagsFound=g.redFlags.filter(f=>{const t=S.transcript.find(x=>x.atom===f.atom);return t&&S.flags.has(t.id)}).length;const flagScore=g.redFlags.length?flagsFound/g.redFlags.length:1;const safety=.5*workup+.5*flagScore;
+ const ladderGold=["out","out","out","present","out","out"];let lHit=0;S.ladder.forEach((v,i)=>{if(v===ladderGold[i])lHit++});const ruleout=lHit/6;
+ const correct=dxAcc>=.9;const conf=S.conf/100;const brier=Math.pow(conf-(correct?1:0),2);const calib=1-brier;
+ const durGold=c.timeline.durationWeeks;const durErr=Math.abs((+S.durGuess||0)-durGold);const durScore=durGold===0?(S.durGuess==="0"?1:.5):clamp(1-durErr/Math.max(durGold,1),0,1);
+ const kw=(g.discriminatorAtom?ATOMS[g.discriminatorAtom].clin:"").toLowerCase().split(/\W+/).filter(w=>w.length>4);const selfTxt=(S.selfA+" "+S.selfB).toLowerCase();const kwHit=kw.filter(w=>selfTxt.includes(w)).length;const selfScore=kw.length?clamp(kwHit/Math.max(2,kw.length*.4),0,1):.5;
+ const elapsed=(performance.now()-S.t0)/1000;const eff=clamp(1-(elapsed-300)/900,.3,1);
+ const rubric={diagnosis:dxAcc,criteria:critAcc,evidence,differential:diffScore,discriminator:discScore,workup,safety,ruleout,calibration:calib,duration:durScore,selfexp:selfScore,efficiency:eff};
+ let composite=Math.round(100*(.16*dxAcc+.16*critAcc+.1*evidence+.1*diffScore+.1*discScore+.08*workup+.08*safety+.06*ruleout+.06*calib+.04*durScore+.04*selfexp+.02*eff));
+ if(correct&&critAcc<.5)composite=Math.min(composite,55); /* partial credit cap */
+ const errors=[];
+ if(askedTags.length<4)errors.push(["Premature closure",`Committed after ${askedTags.length}/11 tags.`]);
+ if(S.initialLead===lead&&!discAsked&&lead!==c.primary)errors.push(["Anchoring",`Kept first pick without the discriminating tag.`]);
+ if(Object.values(S.crit).every(v=>v==="met"))errors.push(["Confirmation bias","Every criterion marked MET."]);
+ if(S.ladder.every(v=>!v))errors.push(["Omission of rule-out","Ladder left blank."]);
+ if(c.resolvable&&!reask)errors.push(["Failure to re-ask","'Drinks most nights' never quantified."]);
+ if(g.redFlags.length&&!flagsFound)errors.push(["Red-flag omission","Safety atoms never flagged."]);
+ if((c.primary==="subdep"||c.primary==="anxmed"||c.primary==="delirium")&&!askedTags.includes("medical")&&!askedTags.includes("substance"))errors.push(["Psychiatric overshadowing","Medical/substance etiology uninvestigated."]);
+ if(discNamed===0)errors.push(["Over-reliance on one cue","Discriminating atom not named."]);
+ return {rubric,composite,errors,correct,lead,elapsed,brier,flagsFound,reask,discNamed,durErr};
+}
+/* ================= debrief ================= */
+function renderDebrief(res){const c=S.cur,g=c.gold;const r=res.rubric;const cols=["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)","var(--c6)","var(--c7)","var(--c8)","var(--c1)","var(--c2)","var(--c3)","var(--c4)"];
+ const labels=[["diagnosis","Diagnosis"],["criteria","Criteria"],["evidence","Evidence link"],["differential","Differential"],["discriminator","Discriminator"],["workup","Workup"],["safety","Safety"],["ruleout","Rule-out seq"],["calibration","Calibration"],["duration","Duration math"],["selfexp","Self-explain"],["efficiency","Efficiency"]];
+ const verdict=res.correct?"CORRECT":S.diff.includes(c.primary)?"PARTIAL":"MISSED";const vcls=res.correct?"blue":verdict==="PARTIAL"?"yellow":"red";
+ const confQ=res.correct?(S.conf>=60?"right & certain":"right & uncertain"):(S.conf>=60?"wrong & certain":"wrong & uncertain");
+ const missedTags=DATA.tagKeys.filter(t=>!c.asked[t]);const missedCrit=TPL[res.lead].criteria.map(x=>x.id).filter(k=>(S.crit[k]||"")!==(g.criteria[k]||"not"));
+ const unconsidered=g.diffRank.filter(b=>!S.diff.includes(b));const missedFlags=g.redFlags.filter(f=>{const t=S.transcript.find(x=>x.atom===f.atom);return !(t&&S.flags.has(t.id))});
+ const tl=c.timeline;const span=Math.max(1,Date.now()-Math.min(...tl.events.map(e=>e.t)));
+ $("debriefBody").innerHTML=`
+ <div class="db-head"><div class="stamp ${vcls}"><div class="st-word">${verdict}</div><div class="st-sub">VEKTOR · ${fmtDate(Date.now())}</div></div><div><p class="micro" style="color:var(--muted)">${c.id} · seed ${c.seed} · ${c.mode} · diff ${c.difficulty}</p><h1 class="db-title">${esc(TPL[c.primary].label)}${c.comorbidity?` <em>+ ${esc(TPL[c.comorbidity].label)}</em>`:""}</h1><p class="mono" style="font-size:11px;color:var(--muted);margin-top:5px">composite ${res.composite}/100 · ${fmtTime(res.elapsed)} · conf ${S.conf}% (${confQ}) · Brier ${res.brier.toFixed(2)}</p></div></div>
+ <div class="rubric">${labels.map((l,i)=>`<div class="rub"><div class="rl">${l[1]}</div><div class="rv">${pct(r[l[0]])}</div><div class="bar"><i style="width:${pct(r[l[0]])}%;--rc:${cols[i]}"></i></div></div>`).join("")}</div>
+ <div class="card"><h3><span class="g" style="background:var(--blue);border-radius:50%"></span>Expert reasoning</h3><p>${esc(TPL[c.primary].label)}: ${esc(c.template.criteria.filter(x=>x.req).slice(0,4).map(x=>x.text).join("; "))}. Discriminator: ${esc(ATOMS[c.discriminatorAtom]?.clin||"—")}.</p></div>
+ <div class="card yellow"><h3><span class="g" style="background:var(--coal);clip-path:polygon(50% 0,100% 100%,0 100%)"></span>What would change your mind?</h3><p>${esc(c.distractors[0]?c.distractors[0].feature:"—")}</p><p style="margin-top:7px"><b>You named:</b> ${res.discNamed?"the discriminating atom ✓":"a non-discriminating atom ✗"} · <b>Duration math:</b> you ${S.durGuess||"?"}w vs gold ${c.timeline.durationWeeks}w.</p></div>
+ <div class="card"><h3><span class="g" style="background:var(--red)"></span>Criteria — you vs gold (${esc(TPL[res.lead].label)})</h3><table class="crit-table"><tr><th>Criterion</th><th>You</th><th>Gold</th><th>Evidence</th></tr>${TPL[res.lead].criteria.map(cr=>{const you=S.crit[cr.id]||"—";const gold=g.criteria[cr.id]||(cr.kind==="exc"?"met":"not");const at=(S.attach[cr.id]||[]).map(id=>esc((S.transcript.find(x=>x.id===id)?.text||"").slice(0,34))).join("; ")||"—";const cls=v=>v==="met"?"v-met":v==="not"?"v-not":"v-insuf";return `<tr><td>${cr.id}</td><td class="${cls(you)}">${you}</td><td class="${cls(gold)}">${gold}</td><td>${at}</td></tr>`}).join("")}</table>${missedCrit.length?`<p style="margin-top:7px;color:var(--red-ink)"><b>Missed:</b> ${missedCrit.join(", ")}</p>`:"<p class='v-met' style='margin-top:7px'>All judgments matched gold.</p>"}</div>
+ <div class="card"><h3><span class="g" style="background:var(--green)"></span>Timeline & course</h3><div class="tl"><div class="axis"></div>${tl.events.map(e=>{const x=clamp((e.t-Math.min(...tl.events.map(x=>x.t)))/span*100,4,96);const ec={onset:"var(--red)",episode:"var(--blue)",stressor:"var(--yellow)",treatment:"var(--teal)",present:"var(--green)"}[e.type];return `<div class="ev" style="left:${x}%;--ec:${ec}"><i></i><span>${e.label}</span><b>${fmtDate(e.t)}</b></div>`}).join("")}</div><p style="margin-top:8px">Course: <b>${esc(c.course)}</b> · onset ${fmtDate(tl.onset)} · ${c.timeline.durationWeeks} weeks.</p></div>
+ <div class="card"><h3><span class="g" style="background:var(--teal)"></span>Model differential & rule-outs</h3><ul>${g.diffRank.map((b,i)=>`<li>${i+1}. ${esc(TPL[b].label)}${c.distractors.find(d=>d.dx===b)?` — discriminator: ${esc(c.distractors.find(d=>d.dx===b).feature)}`:""}</li>`).join("")}</ul>${unconsidered.length?`<p style="margin-top:6px;color:var(--amber)"><b>Never considered:</b> ${unconsidered.map(b=>TPL[b].label).join(", ")}</p>`:""}</div>
+ <div class="card ${missedTags.length||missedFlags.length?"warn":"good"}"><h3><span class="g" style="background:var(--red);border-radius:50%"></span>Process gaps</h3><ul>${missedTags.map(t=>`<li>Never asked: ${DATA.questionTags.find(x=>x[0]===t)[1]}</li>`).join("")||"<li>All 11 tags asked.</li>"}${missedFlags.map(f=>`<li>Red flag not marked: ${esc(f.note)}</li>`).join("")}${c.resolvable&&!res.reask?"<li>Minimization never re-asked/quantified.</li>":""}</ul></div>
+ ${res.errors.length?`<div class="card warn"><h3><span class="g" style="background:var(--red);clip-path:polygon(50% 0,100% 100%,0 100%)"></span>Error patterns</h3><ul>${res.errors.map(e=>`<li><b>${e[0]}:</b> ${esc(e[1])}</li>`).join("")}</ul></div>`:`<div class="card good"><h3><span class="g" style="background:var(--green)"></span>No error pattern detected</h3><p>Clean process.</p></div>`}
+ <div class="card"><h3><span class="g" style="background:var(--plum)"></span>Calibration</h3><div class="quad"><div class="${confQ==="right & certain"?"hit":""}">RIGHT & CERTAIN</div><div class="${confQ==="right & uncertain"?"hit":""}">RIGHT & UNCERTAIN</div><div class="${confQ==="wrong & certain"?"hit":""}">WRONG & CERTAIN</div><div class="${confQ==="wrong & uncertain"?"hit":""}">WRONG & UNCERTAIN</div></div><p style="margin-top:9px">Brier ${res.brier.toFixed(2)} (lower is better). ${res.correct?(S.conf>=60?"Appropriately confident.":"Under-confident — trust your mapping."):(S.conf>=60?"Wrong and certain — slow down at the discriminator.":"Wrong but cautious — appropriate uncertainty.")}</p></div>
+ <div class="card"><h3><span class="g" style="background:var(--amber)"></span>Culture & context</h3><p>${esc(c.profile.culture[1])} ${esc(c.template.cultural_notes)}</p></div>
+ <div class="actions"><button class="btn btn-red" data-action="next-case">${S.idx<4?"Next case ▸":"Rotation summary ▸"}</button><button class="btn" data-action="learn">Dashboard</button><button class="btn btn-yellow" data-action="to-title">End rotation</button></div>`;
+ go("debrief");if(res.correct){SFX.good();confettiAt($("debriefBody"))}else SFX.bad();
+ /* record + ability update */
+ prog.cases++;const fam=c.template.fam;const old=prog.ability["fam:"+fam]||1000;const exp=1/(1+Math.pow(10,(c.difficulty*8+600-old)/400));const actual=res.composite/100;prog.ability["fam:"+fam]=Math.round(old+32*(actual-exp));
+ prog.ability["pair:"+c.primary+"|"+(c.distractors[0]?.dx||"")]=(prog.ability["pair:"+c.primary+"|"+(c.distractors[0]?.dx||"")]||1000)+Math.round(20*(actual-.5));
+ prog.mastery[fam]=Math.round(((prog.mastery[fam]||0)*.7+res.composite*.3));
+ res.errors.forEach(e=>prog.errors[e[0]]=(prog.errors[e[0]]||0)+1);
+ prog.calib.push({c:S.conf,ok:res.correct,brier:res.brier,t:Date.now()});
+ const isFar=S.idx===4; (isFar?prog.transfer.far:prog.transfer.near).push(res.composite);
+ missedCrit.forEach(k=>pushReview(c,"criterion",k,TPL[res.lead].label+" criterion "+k,ATOMS[g.evidence[k]]?.clin||"See gold mapping."));
+ if(!S.diff.includes(c.distractors[0]?.dx))pushReview(c,"nearmiss",c.distractors[0]?.dx||c.primary,"Distinguish "+TPL[c.distractors[0]?.dx||c.primary].label+" from "+TPL[c.primary].label,c.distractors[0]?.feature||"Discriminator.");
+ missedFlags.forEach(f=>pushReview(c,"flag",f.atom,"Red flag: "+f.note,ATOMS[f.atom]?.clin||"Ask directly."));
+ if(!res.discNamed)pushReview(c,"disc",c.primary,"Name the discriminating atom for "+TPL[c.primary].label,ATOMS[c.discriminatorAtom]?.clin||"—");
+ prog.history.unshift({id:c.id,title:c.profile.name,seed:c.seed,primary:c.primary,lead:res.lead,score:res.composite,ok:res.correct,t:Date.now(),mode:c.mode});prog.history=prog.history.slice(0,50);
+ if(res.composite>prog.best)prog.best=res.composite;
+ if(prog.mastery[fam]>=70)prog.unlock.comorb=true;if(prog.mastery[fam]>=75)prog.unlock.uncertain=true;if(prog.mastery[fam]>=80)prog.unlock.mustmiss=true;
+ const today=fmtDate(Date.now());if(prog.lastDay!==today){prog.streak=prog.lastDay===fmtDate(Date.now()-dayMs)?prog.streak+1:1;prog.lastDay=today}
+ if(prog.streak>=3&&!prog.badges.includes("Consistency ×3"))prog.badges.push("Consistency ×3");
+ if(res.composite>=85&&!prog.badges.includes("Calibrated clinician"))prog.badges.push("Calibrated clinician");
+ saveProg();S.results.push(res)}
+function pushReview(c,type,key,prompt,answer){const ex=prog.review.find(r=>r.caseId===c.id&&r.type===type&&r.key===key);if(ex){ex.due=Date.now()+dayMs;ex.interval=1;ex.ef=2.5;return}prog.review.push({caseId:c.id,type,key,prompt,answer,interval:1,ef:2.5,reps:0,due:Date.now()+dayMs})}
+/* ================= summary / dashboards ================= */
+function renderSummary(){const rs=S.results;const avg=Math.round(rs.reduce((a,r)=>a+r.composite,0)/rs.length);const ok=rs.filter(r=>r.correct).length;const brier=(rs.reduce((a,r)=>a+r.brier,0)/rs.length).toFixed(2);
+ $("summaryBody").innerHTML=`<div class="db-head"><div class="stamp ${avg>=75?"blue":avg>=50?"yellow":"red"}"><div class="st-word">${avg>=75?"MASTERY":avg>=50?"DEVELOPING":"NOVICE"}</div><div class="st-sub">ROTATION · ${fmtDate(Date.now())}</div></div><div><p class="micro" style="color:var(--muted)">Auswertung — rotation debrief</p><h1 class="db-title">Rotation <em>complete</em>.</h1><p class="mono" style="font-size:11px;color:var(--muted);margin-top:5px">${ok}/5 correct · composite ${avg} · Brier ${brier} · ${S.mode}</p></div></div>
+ <div class="rubric">${rs.map((r,i)=>`<div class="rub"><div class="rl">CASE ${i+1} · ${esc(S.cases[i].id)}</div><div class="rv">${r.composite}</div><div class="bar"><i style="width:${r.composite}%;--rc:var(--c${i+1})"></i></div></div>`).join("")}</div>
+ <div class="card"><h3><span class="g" style="background:var(--blue)"></span>Progression</h3><p>Comorbidity ${prog.unlock.comorb?"unlocked":"locked"} · uncertainty ${prog.unlock.uncertain?"unlocked":"locked"} · must-not-miss ${prog.unlock.mustmiss?"unlocked":"locked"}. Review queue: ${dueItems().length} due. Far-transfer tracked separately (${prog.transfer.far.length} probes).</p></div>
+ <div class="actions"><button class="btn btn-red" data-action="begin">New rotation ▸</button><button class="btn btn-yellow" data-action="review">Review · ${dueItems().length}</button><button class="btn" data-action="learn">Dashboard</button><button class="btn" data-action="to-title">Title</button></div>`;
+ go("summary");SFX.fanfare();if(avg>=75)confettiAt($("summaryBody"))}
+function renderLearn(){const fams=[...new Set(DATA.templates.map(t=>t.fam))];const cal=prog.calib.slice(-60);const bins=[0,0,0,0,0];const binOk=[0,0,0,0,0];cal.forEach(c=>{const b=Math.min(4,Math.floor(c.c/20));bins[b]++;binOk[b]+=c.ok?1:0});
+ const quad=[0,0,0,0];cal.forEach(c=>quad[c.ok?(c.c>=60?0:1):(c.c>=60?2:3)]++);
+ const heat=DATA.templates.map(t=>prog.coverage[t.id]||0);const maxH=Math.max(1,...heat);
+ $("learnBody").innerHTML=`<div class="db-head"><div><p class="micro" style="color:var(--muted)">Armaturenbrett — learner</p><h1 class="db-title">Ability, <em>calibration</em>, coverage.</h1><p class="mono" style="font-size:11px;color:var(--muted);margin-top:5px">${prog.cases} cases · best ${prog.best} · streak ${prog.streak} · ${dueItems().length} due · badges: ${prog.badges.join(", ")||"—"}</p></div></div>
+ <div class="dash-grid"><div class="card"><h3><span class="g" style="background:var(--blue)"></span>Elo ability by family</h3>${fams.map((f,i)=>{const v=prog.ability["fam:"+f]||1000;const w=clamp((v-800)/6,0,100);return `<div class="mastery-row"><span style="width:120px">${famName(f)}</span><span class="bar"><i style="width:${w}%;--mc:var(--c${i%8+1})"></i></span><span class="pct">${v}</span></div>`}).join("")}</div>
+ <div class="card"><h3><span class="g" style="background:var(--amber)"></span>Reliability curve</h3><svg viewBox="0 0 200 120" style="width:100%;max-width:300px"><line x1="20" y1="100" x2="190" y2="100" stroke="var(--ink)" stroke-width="2"/><line x1="20" y1="100" x2="20" y2="10" stroke="var(--ink)" stroke-width="2"/><line x1="20" y1="100" x2="190" y2="10" stroke="var(--muted)" stroke-dasharray="4 4"/><polyline fill="none" stroke="var(--red)" stroke-width="3" points="${bins.map((n,i)=>{const x=20+i*42;const y=n?100-(binOk[i]/n)*90:100;return x+","+y}).join(" ")}"/>${bins.map((n,i)=>`<text x="${20+i*42}" y="112" font-size="7" fill="var(--muted)" text-anchor="middle">${i*20}%</text>`).join("")}</svg><div class="quad" style="margin-top:8px"><div class="${quad[0]?"hit":""}">R+C ${quad[0]}</div><div class="${quad[1]?"hit":""}">R+U ${quad[1]}</div><div class="${quad[2]?"hit":""}">W+C ${quad[2]}</div><div class="${quad[3]?"hit":""}">W+U ${quad[3]}</div></div></div>
+ <div class="card"><h3><span class="g" style="background:var(--red)"></span>Error patterns</h3>${Object.keys(prog.errors).length?`<ul>${Object.entries(prog.errors).map(([k,v])=>`<li><b>${k}</b> ×${v}</li>`).join("")}</ul>`:"<p>None yet.</p>"}</div>
+ <div class="card"><h3><span class="g" style="background:var(--teal)"></span>Coverage heatmap</h3><div class="heat" style="grid-template-columns:repeat(7,1fr)">${DATA.templates.map((t,i)=>`<div class="hcell" title="${esc(t.label)}: ${heat[i]}" style="background:color-mix(in srgb,var(--blue) ${Math.round(heat[i]/maxH*80)}%,var(--paper))">${heat[i]||""}</div>`).join("")}</div><p style="margin-top:8px">Near-transfer avg ${avg(prog.transfer.near)} · far-transfer avg ${avg(prog.transfer.far)}.</p></div></div>
+ <div class="card"><h3><span class="g" style="background:var(--green)"></span>Case log (auditable)</h3><table class="hist"><tr><th>Case</th><th>Truth</th><th>You</th><th>Score</th><th>Seed</th><th></th></tr>${prog.history.slice(0,12).map(h=>`<tr><td>${h.id}</td><td>${esc(TPL[h.primary]?.label||h.primary)}</td><td>${esc(TPL[h.lead]?.label||h.lead)}</td><td>${h.score}</td><td class="mono">${h.seed}</td><td><button class="replay" data-action="replay" data-seed="${h.seed}" data-mode="${h.mode}">replay</button></td></tr>`).join("")||"<tr><td colspan=6>No cases yet.</td></tr>"}</table></div>
+ <div class="actions"><button class="btn btn-red" data-action="begin">New rotation ▸</button><button class="btn btn-yellow" data-action="review">Review · ${dueItems().length}</button><button class="btn" data-action="to-title">Title</button></div>`;
+ go("learn")}
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+function renderInstruct(){const rng=mulberry32(42);const cohort=Array.from({length:24},(_,i)=>({id:"L"+(i+1),score:55+Math.floor(rng()*40),calib:rng(),miss:pick(rng,DATA.pairs)}));
+ const pairMiss={};cohort.forEach(l=>{const k=l.miss[0]+"|"+l.miss[1];pairMiss[k]=(pairMiss[k]||0)+1});
+ const tagSkip={};DATA.tagKeys.forEach(t=>tagSkip[t]=Math.floor(rng()*10));
+ const approval=DATA.templates.map(t=>({t,rate:t.stale?0:80+Math.floor(rng()*20)}));
+ const itemQ=DATA.templates.slice(0,10).map(t=>{const disc=(rng()*.6+.2).toFixed(2);const diff=computeTemplateBase(t);return {t,disc,diff,bad:+disc<.3}});
+ $("instructBody").innerHTML=`<div class="db-head"><div><p class="micro" style="color:var(--muted)">Kohorte — instructor (seeded cohort + your data)</p><h1 class="db-title">Curriculum <em>gaps</em> & item quality.</h1><p class="mono" style="font-size:11px;color:var(--muted);margin-top:5px">24 seeded learners · your ${prog.cases} cases merged · review queue ${prog.review.length}</p></div></div>
+ <div class="dash-grid"><div class="card"><h3><span class="g" style="background:var(--red)"></span>Most-missed differential pairs</h3><ul>${Object.entries(pairMiss).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>`<li>${esc(TPL[k.split("|")[0]].label)} vs ${esc(TPL[k.split("|")[1]].label)} — ${v} learners</li>`).join("")}</ul></div>
+ <div class="card"><h3><span class="g" style="background:var(--amber)"></span>Most-skipped question tags</h3>${Object.entries(tagSkip).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([t,v],i)=>`<div class="mastery-row"><span style="width:110px">${DATA.questionTags.find(x=>x[0]===t)[1]}</span><span class="bar"><i style="width:${v*10}%;--mc:var(--c${i+1})"></i></span><span class="pct">${v}</span></div>`).join("")}</div>
+ <div class="card"><h3><span class="g" style="background:var(--teal)"></span>Template approval rates</h3>${approval.slice(0,8).map(a=>`<div class="mastery-row"><span style="width:150px">${esc(a.t.label)}</span><span class="bar"><i style="width:${a.rate}%;--mc:var(--green)"></i></span><span class="pct">${a.rate}%</span></div>`).join("")}</div>
+ <div class="card"><h3><span class="g" style="background:var(--plum)"></span>Item quality (discrimination index)</h3><table class="hist"><tr><th>Template</th><th>Disc</th><th>Diff</th><th>Flag</th></tr>${itemQ.map(q=>`<tr><td>${esc(q.t.label)}</td><td>${q.disc}</td><td>${q.diff}</td><td>${q.bad?'<span class="v-not">repair</span>':'<span class="v-met">ok</span>'}</td></tr>`).join("")}</table><p style="margin-top:8px">Low-discrimination items auto-route to clinician review.</p></div></div>
+ <div class="actions"><button class="btn btn-plum" data-action="studio">Open studio ▸</button><button class="btn" data-action="learn">Learner view</button><button class="btn" data-action="to-title">Title</button></div>`;
+ go("instruct")}
+/* ================= studio ================= */
+function renderStudio(){const t=TPL[S.studioTpl];const atoms=Object.values(ATOMS).filter(a=>a.dx===t.id);
+ $("studioBody").innerHTML=`<div class="db-head"><div><p class="micro" style="color:var(--muted)">Werkstatt — authoring studio · build lab</p><h1 class="db-title">Templates, <em>constraints</em>, review.</h1><p class="mono" style="font-size:11px;color:var(--muted);margin-top:5px">${DATA.templates.length} templates · ${Object.keys(ATOMS).length} atoms · ${RULES.length} rules · ${GEN_VER}</p></div></div>
+ <div class="studio-grid"><div class="tpl-list">${DATA.templates.map(x=>`<div class="tpl-row ${x.id===S.studioTpl?"on":""}" data-action="studio-tpl" data-id="${x.id}"><span>${esc(x.label)}</span><span class="st ${x.stale?"stale":""}">${x.stale?"STALE":"OK"}</span></div>`).join("")}</div>
+ <div class="debrief">
+  <div class="card"><h3><span class="g" style="background:var(--blue)"></span>Template editor · ${esc(t.label)}</h3>
+   <div class="field"><label>Label</label><input type="text" id="stLabel" value="${esc(t.label)}"></div>
+   <div class="field"><label>Code</label><input type="text" id="stCode" value="${esc(t.code)}"></div>
+   <div class="field"><label>Cultural formulation (required to publish)</label><textarea id="stCul">${esc(t.cultural_notes)}</textarea></div>
+   <div class="field"><label>Reviewer</label><select id="stRev">${DATA.reviewers.map(r=>`<option value="${r.id}" ${t.reviewer_id===r.id?"selected":""}>${esc(r.name)}</option>`).join("")}</select></div>
+   <div class="actions"><button class="btn btn-blue btn-sm" data-action="studio-save">Save template</button><button class="btn btn-yellow btn-sm" data-action="studio-stale">Mark stale</button><button class="btn btn-sm" data-action="studio-review">Approve / re-review</button><button class="btn btn-sm" data-action="export-dataset">Export dataset JSON</button></div></div>
+  <div class="card"><h3><span class="g" style="background:var(--yellow)"></span>Phrasing manager · cue linter</h3>${atoms.slice(0,6).map(a=>{const leak=CUE.some(w=>a.lay.join(" ").toLowerCase().includes(w));const read=Math.round(a.lay.join(" ").split(/\s+/).length/a.lay.length);return `<div class="crit-row"><div class="ck">${a.id} · ${a.tag} · ${a.val} · readability ~${read} words/variant ${leak?'<span class="v-not">CUE LEAK</span>':'<span class="v-met">clean</span>'}</div><div class="ct">${esc(a.lay[0])}</div><div class="attach"><button data-action="phrase-add" data-id="${a.id}">+ variant</button><button data-action="phrase-test" data-id="${a.id}">lint</button></div></div>`}).join("")}</div>
+  <div class="card"><h3><span class="g" style="background:var(--green)"></span>Build lab · generate 20 samples</h3><div class="actions"><button class="btn btn-blue btn-sm" data-action="gen20">Generate 20</button><button class="btn btn-sm" data-action="run-rules">Run rule unit tests</button><button class="btn btn-sm" data-action="export-case">Export last case JSON</button></div><div class="pipe" id="pipeLog" style="margin-top:10px">${RULES.map(r=>`<div class="pipe-row"><span class="dot"></span>${r.id} · ${r.sev}<span class="ct">${esc(r.msg)}</span></div>`).join("")}</div><div class="sample-list" id="sampleList" style="margin-top:10px"></div></div>
+  <div class="card"><h3><span class="g" style="background:var(--red)"></span>Clinician review queue</h3><div id="reviewQueue">${renderReviewQueue()}</div></div>
+  <div class="card"><h3><span class="g" style="background:var(--teal)"></span>Changelog / DSM diff</h3><p class="content-log">${DATA.changelog.map(c=>`<b>${c[0]}</b> · ${c[1]} — ${esc(c[2])}`).join("<br>")}</p></div>
+ </div></div>
+ <div class="actions"><button class="btn" data-action="to-title">Title</button><button class="btn" data-action="instruct">Instructor</button></div>`;
+ go("studio")}
+function renderReviewQueue(){const q=LS.get("vektor.reviewQueue",[]);if(!q.length)return "<p>No items routed. Generate samples or play cases to route soft-fails.</p>";return q.slice(0,8).map((item,i)=>`<div class="crit-row"><div class="ck">${item.id} · ${item.reason}</div><div class="ct">${esc(item.vignette.slice(0,120))}…</div><div class="attach"><button data-action="rq-approve" data-i="${i}">approve</button><button data-action="rq-reject" data-i="${i}">reject</button></div></div>`).join("")}
+function routeReview(c,reason){const q=LS.get("vektor.reviewQueue",[]);q.unshift({id:c.id,reason,vignette:c.vignette,seed:c.seed});LS.set("vektor.reviewQueue",q.slice(0,30))}
+/* ================= review session ================= */
+function startReview(){const due=dueItems();if(!due.length){toast("Nothing due — intervals are 1/3/7/21 days.");return}S.reviewQueue=shuffle(due);S.reviewIdx=0;go("review");renderReview()}
+function renderReview(){const item=S.reviewQueue[S.reviewIdx];if(!item){finishReview();return}
+ const others=Object.values(ATOMS).map(a=>a.clin).filter(x=>x!==item.answer);const opts=shuffle([item.answer,...shuffle(others).slice(0,3)]);
+ $("reviewBody").innerHTML=`<div class="rev-card"><p class="micro" style="color:var(--muted)">SM-2 retrieval · ${S.reviewIdx+1}/${S.reviewQueue.length} · interval ${item.interval}d · EF ${item.ef.toFixed(1)}</p><div class="rev-q">${esc(item.prompt)}</div><div>${opts.map((o,i)=>`<button class="rev-opt" data-action="rev-answer" data-ok="${o===item.answer?1:0}">${esc(o)}</button>`).join("")}</div><p class="mono" style="font-size:10px;color:var(--muted);margin-top:8px">Grade adapts the interval: 1 → 3 → 7 → 21 days.</p></div>`}
+function answerReview(btn){const ok=btn.dataset.ok==="1";const item=S.reviewQueue[S.reviewIdx];document.querySelectorAll(".rev-opt").forEach(b=>{b.disabled=true;if(b.dataset.ok==="1")b.classList.add("correct")});if(!ok)btn.classList.add("wrong");
+ if(ok){item.reps++;item.interval=item.reps===1?1:item.reps===2?3:item.reps===3?7:Math.min(21,Math.round(item.interval*item.ef));item.ef=clamp(item.ef+.1,1.3,2.8);item.due=Date.now()+item.interval*dayMs;SFX.good()}else{item.reps=0;item.interval=1;item.ef=clamp(item.ef-.2,1.3,2.8);item.due=Date.now()+dayMs;SFX.bad()}
+ saveProg();setTimeout(()=>{S.reviewIdx++;renderReview()},900)}
+function finishReview(){toast("Review complete — intervals updated.");renderLearn()}
+/* ================= confetti / modals ================= */
+function confettiAt(el,n){if(REDUCED||!motionOn||!el||!el.animate)return;const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=Math.max(80,r.top+60);const layer=$("confetti");if(layer.childElementCount>70)return;const cs=getComputedStyle(document.documentElement);const cols=["--red","--yellow","--blue","--green","--teal"].map(v=>cs.getPropertyValue(v).trim());for(let i=0;i<(n||26);i++){const p=document.createElement("div");p.className="cf";const s=7+Math.random()*8;p.style.cssText=`left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${cols[i%cols.length]};`;if(i%3===0)p.style.borderRadius="50%";if(i%3===1)p.style.clipPath="polygon(50% 0,100% 100%,0 100%)";layer.appendChild(p);const dx=(Math.random()-.5)*480,up=-(60+Math.random()*160),down=180+Math.random()*260,rot=(Math.random()-.5)*720;const a=p.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:`translate(${dx*.6}px,${up}px) rotate(${rot*.5}deg)`,opacity:1,offset:.4},{transform:`translate(${dx}px,${down}px) rotate(${rot}deg)`,opacity:0}],{duration:750+Math.random()*450,easing:"cubic-bezier(.2,.7,.3,1)"});a.onfinish=()=>p.remove()}}
+let lastFocus=null;
+function openModal(id){lastFocus=document.activeElement;$(id).hidden=false;const b=$(id).querySelector(".ms-actions .btn");if(b)setTimeout(()=>b.focus(),50)}
+function closeModal(id){$(id).hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
+function renderHelp(){$("helpBody").innerHTML=`${[["circle","var(--blue)","ASK","Interview in your own words or via 11 tags. Re-ask to resolve minimizations; collateral cross-checks; risk is never volunteered."],["tri","var(--yellow)","DIFFERENTIATE","3–5 ranked candidates + six-step rule-out ladder. Adversarial mode flips exactly one discriminating atom."],["square","var(--red)","MAP & COMMIT","Met/Not/Insufficient with transcript evidence; compute duration; name the discriminating atom; two arguments, two alternatives, self-explanation, confidence."],["circle","var(--green)","DEBRIEF & RETRIEVE","Gold-object scoring, error patterns, timeline, calibration (Brier), culture note. Missed items return via SM-2 (1/3/7/21d)."]].map(s=>`<div class="how-step">${shapeSVG(s[0],s[1],30)}<div><h3>${s[2]}</h3><p>${s[3]}</p></div></div>`).join("")}<p class="mono" style="font-size:9.5px;line-height:1.7;color:var(--muted);margin-top:12px">Educational paraphrase of DSM-5-TR concepts; not official text; not clinical advice. All cases synthetic; no PHI.</p><div class="ms-actions"><button class="btn btn-blue" data-action="help-close">Got it</button><button class="btn" data-action="methods-open">Methods & governance</button></div>`}
+function renderSettings(){$("settingsBody").innerHTML=`<p class="micro" style="color:var(--muted);margin-bottom:9px">Appearance</p><div class="theme-row"><button class="theme-btn" data-action="theme" data-theme="light" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" style="fill:var(--yellow)" stroke="currentColor" stroke-width="2.5"/><g stroke="currentColor" stroke-width="2.5"><line x1="12" y1="1" x2="12" y2="3.4"/><line x1="12" y1="20.6" x2="12" y2="23"/><line x1="1" y1="12" x2="3.4" y2="12"/><line x1="20.6" y1="12" x2="23" y2="12"/></g></svg><span class="dn">LIGHT</span></button><button class="theme-btn" data-action="theme" data-theme="dark" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" style="fill:var(--coal)" stroke="currentColor" stroke-width="2.5"/><circle cx="15" cy="9" r="2.6" style="fill:var(--yellow)"/></svg><span class="dn">DARK</span></button><button class="theme-btn" data-action="theme" data-theme="auto" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" style="fill:var(--yellow)" stroke="currentColor" stroke-width="2.5"/><path d="M12 3.5 a8.5 8.5 0 0 1 0 17 Z" style="fill:var(--coal)"/></svg><span class="dn">AUTO</span></button></div><p class="mono" id="themeStatus" style="font-size:10px;color:var(--muted);margin:10px 0"></p>
+ <div class="set-row"><div><div class="sl">Motion</div><div class="sd">Wipes, stamps, confetti, parallax</div></div><button class="toggle" data-action="motion" aria-pressed="${motionOn}"><i></i></button></div>
+ <div class="set-row"><div><div class="sl">Classroom round</div><div class="sd">Timed differential debate; commit locks until closed</div></div><button class="toggle" data-action="classroom" aria-pressed="${S.classroom}"><i></i></button></div>
+ <div class="set-row"><div><div class="sl">Methods & governance</div><div class="sd">Synthetic data, reviewers, safety, copyright</div></div><button class="btn btn-sm" data-action="methods-open">Open</button></div>
+ <div class="set-row"><div><div class="sl">Reset progress</div><div class="sd">Ability, review, history</div></div><button class="btn btn-red btn-sm" data-action="reset">Reset</button></div>
+ <div class="ms-actions"><button class="btn btn-blue" data-action="settings-close">Done</button></div>`;applyTheme()}
+function renderMethods(){$("methodsBody").innerHTML=`<p class="content-log"><b>Methods.</b> Cases are combinatorially generated from DiagnosisTemplate × EvidenceAtom × lay-phrasing grammar × PatientProfile, under a declarative constraint pipeline (schema, satisfiability solver, hierarchy, duration arithmetic, cue-leakage linter, plausibility, distinguishability, stereotype audit, red-flag coverage, signature dedup). Seeded RNG; every case logs generator/template/ruleset/DSM versions + seed for exact replay. Gold answer object is generated alongside and is the only thing the scorer reads.<br><br><b>Safety & compliance.</b> Learning tool only; not a diagnostic instrument; not medical advice. All cases synthetic; no real PHI. Criteria are original non-verbatim summaries; DSM-5-TR attributed as classification source. Person-first, non-stigmatizing language linter runs on rendered text. Cultural formulation is required on every template; publication blocked if absent. Safety atoms (suicidality, withdrawal, delirium, child/elder safety) reviewed separately by the safety reviewer.<br><br><b>Advisory board (synthetic reviewers).</b> ${DATA.reviewers.map(r=>r.name+" — "+r.role).join("; ")}. Review log per template; stale templates blocked from serving until re-approved.<br><br><b>Validation.</b> ${RULES.length} rules · ${DATA.templates.length} templates · ${Object.keys(ATOMS).length} atoms · review date ${REVIEW_DATE}.</p><div class="ms-actions"><button class="btn btn-blue" data-action="methods-close">Close</button></div>`}
+/* ================= title ================= */
+function renderTitle(){const modes=[["sampled","circle","var(--blue)","SAMPLED","random draw under constraints · breadth"],["targeted","tri","var(--yellow)","TARGETED","request a criterion pattern · coverage"],["adversarial","square","var(--red)","ADVERSARIAL","near-miss pairs · one atom flipped"]];
+ $("modeRow").innerHTML=modes.map(m=>`<button class="mode-btn" data-action="mode" data-mode="${m[0]}" aria-pressed="${S.mode===m[0]}">${shapeSVG(m[1],m[2],28)}<span class="dn">${m[3]}</span><span class="ds">${m[4]}</span></button>`).join("");
+ const gc=$("genConsole");
+ if(S.mode==="targeted"){gc.hidden=false;gc.innerHTML=`<p class="micro" style="margin-bottom:9px">Targeted generation console</p><div class="gc-grid"><div class="field"><label>Diagnosis</label><select data-action="tg-dx">${serveable().map(t=>`<option value="${t.id}" ${S.targeted.dx===t.id?"selected":""}>${esc(t.label)}</option>`).join("")}</select></div><div class="field"><label>Symptom count (MDD)</label><input type="number" min="4" max="9" value="${S.targeted.symptomCount}" data-action="tg-count"></div><div class="field"><label>Duration (weeks)</label><input type="number" min="1" max="200" value="${S.targeted.durationWeeks}" data-action="tg-dur"></div><div class="field"><label>Severity</label><select data-action="tg-sev"><option ${S.targeted.severity==="mild"?"selected":""}>mild</option><option ${S.targeted.severity==="moderate"?"selected":""}>moderate</option><option ${S.targeted.severity==="severe"?"selected":""}>severe</option></select></div></div><div class="set-row" style="border:none;padding:8px 0"><div><div class="sl">Comorbidity overlay</div><div class="sd">${prog.unlock.comorb?"unlocked":"locked · mastery ≥70"}</div></div><button class="toggle" data-action="tg-comorb" aria-pressed="${S.targeted.comorbidity}" ${prog.unlock.comorb?"":"disabled"}><i></i></button></div><div class="set-row" style="border:none;padding:8px 0"><div><div class="sl">Uncertainty overlay</div><div class="sd">${prog.unlock.uncertain?"unlocked":"locked · mastery ≥75"}</div></div><button class="toggle" data-action="tg-unc" aria-pressed="${S.targeted.uncertain}" ${prog.unlock.uncertain?"":"disabled"}><i></i></button></div>`}
+ else gc.hidden=true;
+ $("statStrip").innerHTML=`<span class="stat-pill">templates <b>${DATA.templates.length}</b></span><span class="stat-pill">atoms <b>${Object.keys(ATOMS).length}</b></span><span class="stat-pill">profiles <b>${DATA.occupations.length}×${DATA.households.length}×${DATA.cultures.length}</b></span><span class="stat-pill">rules <b>${RULES.length}</b></span><span class="stat-pill">cases <b>${prog.cases}</b></span><span class="stat-pill">streak <b>${prog.streak}</b></span>`;
+ $("heroMeta").innerHTML=`VEKTOR v${VERSION} · ${GEN_VER} · ${RULESET_VER} · ${DSM_VER} · reviewed ${REVIEW_DATE}<br>combinatorial yield ≈ 10⁶+ raw · constraint-filtered · educational paraphrase — not official DSM text · not clinical advice`;
+ $("btnReview").textContent="Review due · "+dueItems().length}
+/* ================= events ================= */
+document.addEventListener("pointerdown",ensureAudio,{capture:true});
+document.addEventListener("keydown",ensureAudio,{capture:true});
+let lastHover=0;document.addEventListener("pointerover",e=>{if(!FINE||!AC||!soundOn)return;const n=performance.now();if(n-lastHover<80)return;if(e.target.closest&&e.target.closest("button,.bank-row,.rev-opt,.tpl-row")){lastHover=n;SFX.hover()}},{passive:true});
+document.addEventListener("input",e=>{const t=e.target;const a=t.dataset.action;
+ if(t.id==="bankSearch"){renderBank();return}
+ if(t.id==="durGuess"){S.durGuess=t.value;const b=document.querySelector('[data-action="stage-next"]');if(b)b.disabled=!criteriaReady();return}
+ if(a==="conf"){S.conf=+t.value;$("confVal").textContent=S.conf+"%";return}
+ if(a==="selfA"){S.selfA=t.value;return}if(a==="selfB"){S.selfB=t.value;return}
+ if(a==="arg"){S.args[+t.dataset.i]=t.value;refreshCommit();return}
+ if(a==="alt"){S.alts[+t.dataset.i]=t.value;refreshCommit();return}
+ if(a==="discPick"){S.discPick=t.value;refreshCommit();return}
+ if(a==="spec"){S.spec=t.value;return}if(a==="sev"){S.sev=t.value;return}if(a==="course"){S.course=t.value;return}
+ if(a==="ladder"){S.ladder[+t.dataset.i]=t.value;return}
+ if(a==="tg-count"){S.targeted.symptomCount=+t.value;return}if(a==="tg-dur"){S.targeted.durationWeeks=+t.value;return}
+});
+document.addEventListener("change",e=>{const t=e.target;const a=t.dataset.action;if(a==="tg-dx"){S.targeted.dx=t.value}else if(a==="tg-sev"){S.targeted.severity=t.value}else if(a==="ladder"){S.ladder[+t.dataset.i]=t.value}else if(a==="arg"){S.args[+t.dataset.i]=t.value;refreshCommit()}else if(a==="alt"){S.alts[+t.dataset.i]=t.value;refreshCommit()}else if(a==="discPick"){S.discPick=t.value;refreshCommit()}else if(a==="spec"){S.spec=t.value}else if(a==="sev"){S.sev=t.value}else if(a==="course"){S.course=t.value}});
+function refreshCommit(){const b=document.querySelector('[data-action="commit"]');if(b)b.disabled=!commitReady()||(S.classroom&&S.debateLeft>0)}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-action]");if(!t)return;const a=t.dataset.action;
+ const silent=new Set(["sound","theme","motion","classroom","begin","help-open","settings-open","methods-open","mode","ask-tag","ask-free","flag","attach","crit","commit","rev-answer","review","add-diff","mv","rm-diff","stage-next","next-case","replay","reset","picker-close","studio-tpl","studio-save","studio-stale","studio-review","gen20","run-rules","export-case","export-dataset","phrase-add","phrase-test","rq-approve","rq-reject","tg-comorb","tg-unc","debate-skip","add-open","learn","instruct","studio","to-title"]);
+ if(!silent.has(a))SFX.tap();
+ switch(a){
+  case "sound":{const on=!soundOn;if(on){soundOn=true;ensureAudio();applyGain();SFX.toggle(true)}else{SFX.toggle(false);soundOn=false;applyGain()}LS.set("vektor.sound",soundOn);updateSoundBtn();break}
+  case "theme":themePref=t.dataset.theme;LS.set("vektor.theme",themePref);applyTheme();SFX.select();break;
+  case "motion":motionOn=!motionOn;LS.set("vektor.motion",motionOn);applyTheme();t.setAttribute("aria-pressed",motionOn);SFX.toggle(motionOn);break;
+  case "classroom":S.classroom=!S.classroom;t.setAttribute("aria-pressed",S.classroom);SFX.toggle(S.classroom);break;
+  case "mode":S.mode=t.dataset.mode;LS.set("vektor.mode",S.mode);renderTitle();SFX.select();break;
+  case "begin":if(S.wiping)break;SFX.lever();wipe(startRotation);break;
+  case "review":SFX.wind();startReview();break;
+  case "learn":SFX.paper();renderLearn();break;
+  case "instruct":SFX.paper();renderInstruct();break;
+  case "studio":SFX.paper();renderStudio();break;
+  case "to-title":SFX.wind();wipe(()=>{go("title");renderTitle()});break;
+  case "help-open":SFX.paper();renderHelp();openModal("modalHelp");break;
+  case "help-close":closeModal("modalHelp");break;
+  case "settings-open":SFX.paper();renderSettings();openModal("modalSettings");break;
+  case "settings-close":closeModal("modalSettings");break;
+  case "methods-open":SFX.paper();renderMethods();closeModal("modalSettings");openModal("modalMethods");break;
+  case "methods-close":closeModal("modalMethods");break;
+  case "quit-open":openModal("modalQuit");break;
+  case "quit-cancel":closeModal("modalQuit");break;
+  case "quit-confirm":closeModal("modalQuit");clearInterval(S.debateInt);SFX.wind();wipe(()=>{go("title");renderTitle()});break;
+  case "reset":if(confirm("Reset ability, review queue and history?")){prog=defaultProg();saveProg();renderTitle();renderSettings();toast("Progress reset.")}break;
+  case "ask-tag":askTag(t.dataset.tag,null);break;
+  case "ask-free":{const inp=$("askInput");const q=inp.value.trim();if(!q){SFX.deny();break}const hits=recognize(q);if(hits.length===1){inp.value="";askTag(hits[0],q)}else if(hits.length>1){$("dymBox").innerHTML=`<div class="dym">Did you mean: ${hits.map(h=>`<button data-action="ask-tag" data-tag="${h}">${DATA.questionTags.find(x=>x[0]===h)[1]}</button>`).join("")}</div>`;SFX.select()}else{$("dymBox").innerHTML=`<div class="dym">No tag matched. Try: ${DATA.tagKeys.slice(0,5).map(h=>`<button data-action="ask-tag" data-tag="${h}">${h}</button>`).join("")}</div>`;SFX.deny()}break}
+  case "flag":{const id=t.dataset.id;if(S.flags.has(id))S.flags.delete(id);else S.flags.add(id);log((S.flags.has(id)?"flagged ":"unflagged ")+id);SFX.flag();renderTranscript();break}
+  case "stage-next":{if(S.stage===1&&Object.keys(S.cur.asked).length<2)break;if(S.stage===2){if(S.diff.length<3)break;S.initialLead=S.diff[0];log("differential locked: "+S.diff[0])}if(S.stage===3&&!criteriaReady())break;S.stage++;SFX.wind();renderPlay();break}
+  case "add-diff":{const b=t.dataset.b;if(S.diff.includes(b)||S.diff.length>=5)break;S.diff.push(b);if(!S.initialLead)S.initialLead=b;SFX.pin();renderBank();renderRank();const nb=document.querySelector('[data-action="stage-next"]');if(nb)nb.disabled=S.diff.length<3;break}
+  case "add-open":{const inp=$("openDiff");const v=inp.value.trim().toLowerCase();const m=DATA.templates.find(x=>x.label.toLowerCase().includes(v)||x.id===v);if(!m||S.diff.includes(m.id)||S.diff.length>=5){SFX.deny();toast("No match or already added.");break}S.diff.push(m.id);inp.value="";SFX.pin();renderRank();const nb=document.querySelector('[data-action="stage-next"]');if(nb)nb.disabled=S.diff.length<3;break}
+  case "rm-diff":S.diff.splice(+t.dataset.i,1);SFX.tap();renderBank();renderRank();break;
+  case "mv":{const i=+t.dataset.i,d=+t.dataset.dir,j=i+d;if(j<0||j>=S.diff.length)break;[S.diff[i],S.diff[j]]=[S.diff[j],S.diff[i]];SFX.pin();renderRank();break}
+  case "crit":S.crit[t.dataset.k]=t.dataset.v;SFX.select();renderStage();break;
+  case "attach":openPicker(t.dataset.k);break;
+  case "picker-close":closeModal("modalPicker");break;
+  case "picker-toggle":{const k=$("pickerBody").dataset.k,id=t.dataset.id;const arr=S.attach[k]||(S.attach[k]=[]);const ix=arr.indexOf(id);if(ix>=0)arr.splice(ix,1);else arr.push(id);t.style.background=arr.includes(id)?"var(--yellow)":"";t.style.color=arr.includes(id)?"var(--coal)":"";SFX.pin();break}
+  case "picker-done":closeModal("modalPicker");renderStage();break;
+  case "debate-skip":clearInterval(S.debateInt);S.debateLeft=0;renderStage();SFX.select();break;
+  case "commit":{if(!commitReady()||(S.classroom&&S.debateLeft>0))break;clearInterval(S.debateInt);SFX.stamp();const res=scoreCase();if(S.cur.softFails&&S.cur.softFails.length)routeReview(S.cur,"soft-fail: "+S.cur.softFails.join(","));renderDebrief(res);break}
+  case "next-case":SFX.wind();if(S.idx<4){S.idx++;wipe(()=>startCase())}else wipe(renderSummary);break;
+  case "replay":{const seed=+t.dataset.seed,mode=t.dataset.mode;const c=generateCase({mode,seed});S.cases=[c];S.idx=0;S.results=[];go("play");startCase(c);SFX.lever();break}
+  case "rev-answer":answerReview(t);break;
+  case "studio-tpl":S.studioTpl=t.dataset.id;SFX.select();renderStudio();break;
+  case "studio-save":{const tt=TPL[S.studioTpl];tt.label=$("stLabel").value;tt.code=$("stCode").value;tt.cultural_notes=$("stCul").value;tt.reviewer_id=$("stRev").value;if(!tt.cultural_notes.trim()){tt.stale=true;toast("Cultural formulation required — template blocked.")}else{tt.stale=false;tt.last_reviewed=fmtDate(Date.now())}const o=LS.get("vektor.overrides",{});o.templates=DATA.templates.map(x=>({id:x.id,label:x.label,code:x.code,cultural_notes:x.cultural_notes,reviewer_id:x.reviewer_id,stale:x.stale,last_reviewed:x.last_reviewed}));LS.set("vektor.overrides",o);SFX.stamp();toast("Template saved.");renderStudio();break}
+  case "studio-stale":TPL[S.studioTpl].stale=true;SFX.bad();toast("Marked stale — blocked from serving.");renderStudio();break;
+  case "studio-review":{const tt=TPL[S.studioTpl];tt.stale=false;tt.last_reviewed=fmtDate(Date.now());const o=LS.get("vektor.overrides",{});o.templates=DATA.templates.map(x=>({id:x.id,stale:x.stale,last_reviewed:x.last_reviewed}));LS.set("vektor.overrides",o);SFX.good();toast("Re-reviewed — serving enabled.");renderStudio();break}
+  case "gen20":{const list=$("sampleList");const rows=[];const pipeCounts={};RULES.forEach(r=>pipeCounts[r.id]={p:0,f:0});let html="";for(let i=0;i<20;i++){const c=generateCase({mode:"sampled",seed:hash("studio"+Date.now()+i)});c.pipeline.forEach(r=>pipeCounts[r.id][r.pass?"p":"f"]++);if(c.softFails.length&&i%5===0)routeReview(c,"sample soft-fail");html+=`<div class="sample-row"><b>${c.id}</b> · ${esc(TPL[c.primary].label)} · diff ${c.difficulty} · sig ${c.signature}<div class="mono">${esc(c.vignette.slice(0,110))}…</div></div>`}
+   list.innerHTML=html;document.querySelectorAll("#pipeLog .pipe-row").forEach((el,i)=>{const r=RULES[i];const ct=pipeCounts[r.id];el.className="pipe-row "+(ct.f===0?"pass":r.sev==="hard"?"fail":"warn");el.querySelector(".ct").textContent=`${ct.p} pass / ${ct.f} fail`});SFX.fanfare();toast("20 samples generated + pipeline logged.");break}
+  case "run-rules":{const c=generateCase({mode:"sampled",seed:12345});const res=RULES.map(r=>({...r,pass:!!r.test(c)}));document.querySelectorAll("#pipeLog .pipe-row").forEach((el,i)=>{el.className="pipe-row "+(res[i].pass?"pass":"fail");el.querySelector(".ct").textContent=res[i].pass?"PASS":"FAIL"});SFX.select();toast("Rule unit tests run on golden seed 12345.");break}
+  case "export-case":{const c=S.cur||generateCase({mode:"sampled",seed:12345});downloadJSON(c,"vektor-case-"+c.id+".json");SFX.paper();break}
+  case "export-dataset":{downloadJSON({meta:{version:VERSION,generator:GEN_VER,ruleset:RULESET_VER,dsm:DSM_VER,review:REVIEW_DATE},templates:DATA.templates,atoms:Object.values(ATOMS),pools:{occupations:DATA.occupations,households:DATA.households,cultures:DATA.cultures,settings:DATA.settings,names:DATA.names},rules:RULES.map(r=>({id:r.id,sev:r.sev,msg:r.msg})),pairs:DATA.pairs,changelog:DATA.changelog},"vektor-dataset-v2.json");SFX.paper();break}
+  case "phrase-add":{const a=ATOMS[t.dataset.id];const v=prompt("New lay phrasing (no diagnostic labels):");if(v&&!CUE.some(w=>v.toLowerCase().includes(w))){a.lay.push(v);const o=LS.get("vektor.overrides",{});o.atoms=o.atoms||{};o.atoms[a.id]=a;LS.set("vektor.overrides",o);SFX.pin();toast("Variant added.");renderStudio()}else{SFX.deny();toast("Rejected: empty or cue leakage.")}break}
+  case "phrase-test":{const a=ATOMS[t.dataset.id];const leak=CUE.some(w=>a.lay.join(" ").toLowerCase().includes(w));toast(leak?"CUE LEAK flagged":"Linter clean");SFX.select();break}
+  case "rq-approve":{const q=LS.get("vektor.reviewQueue",[]);q.splice(+t.dataset.i,1);LS.set("vektor.reviewQueue",q);SFX.good();$("reviewQueue").innerHTML=renderReviewQueue();break}
+  case "rq-reject":{const q=LS.get("vektor.reviewQueue",[]);const item=q[+t.dataset.i];q.splice(+t.dataset.i,1);LS.set("vektor.reviewQueue",q);SFX.bad();$("reviewQueue").innerHTML=renderReviewQueue();toast("Rejected — routed for repair.");break}
+  case "tg-comorb":S.targeted.comorbidity=!S.targeted.comorbidity;t.setAttribute("aria-pressed",S.targeted.comorbidity);SFX.toggle(S.targeted.comorbidity);break;
+  case "tg-unc":S.targeted.uncertain=!S.targeted.uncertain;t.setAttribute("aria-pressed",S.targeted.uncertain);SFX.toggle(S.targeted.uncertain);break;
+ }
+});
+function openPicker(k){const body=$("pickerBody");body.dataset.k=k;$("pickerTitle").textContent="Attach evidence → criterion "+k;const items=S.transcript.filter(x=>!x.q&&x.atom);const sel=S.attach[k]||[];
+ body.innerHTML=`<p style="font-size:12.5px;color:var(--muted);margin-bottom:9px">Select transcript turns that support this criterion. The scorer checks the turn's criterion link.</p><div style="max-height:300px;overflow:auto">${items.map(x=>`<button class="rev-opt" style="${sel.includes(x.id)?"background:var(--yellow);color:var(--coal)":""}" data-action="picker-toggle" data-id="${x.id}"><span class="mono" style="font-size:8.5px;opacity:.7">${(x.tag||"").toUpperCase()} · ${x.cite||""}</span><br>${esc(x.text)}</button>`).join("")||"<p class='ev-empty'>Ask questions first.</p>"}</div><div class="ms-actions"><button class="btn btn-blue" data-action="picker-done">Done</button></div>`;
+ openModal("modalPicker")}
+function downloadJSON(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){["modalHelp","modalSettings","modalMethods","modalQuit","modalPicker"].forEach(id=>{if(!$(id).hidden)closeModal(id)});return}
+ if(e.key==="Enter"&&e.target.id==="askInput"){e.preventDefault();document.querySelector('[data-action="ask-free"]').click();return}
+ if(e.key==="Enter"&&document.body.dataset.screen==="debrief"&&!e.target.closest("button")){const b=document.querySelector('[data-action="next-case"]');if(b)b.click()}});
+/* parallax */
+(function(){if(REDUCED||!FINE)return;const layers=document.querySelectorAll(".bg-layer");let tx=0,ty=0,cx=0,cy=0;addEventListener("pointermove",e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});(function loop(){if(!motionOn){requestAnimationFrame(loop);return}cx+=(tx-cx)*.05;cy+=(ty-cy)*.05;if(Math.abs(tx-cx)>.0004||Math.abs(ty-cy)>.0004)layers.forEach(l=>{const d=+l.dataset.depth;l.style.transform=`translate(${(-cx*d).toFixed(1)}px,${(-cy*d).toFixed(1)}px)`});requestAnimationFrame(loop)})();})();
+/* boot */
+renderTitle();updateSoundBtn();applyTheme();renderHelp();go("title");
+</script>
+</body>
+</html>
